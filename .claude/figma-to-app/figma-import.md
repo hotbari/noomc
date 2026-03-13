@@ -1,349 +1,349 @@
-# Skill: Figma Import
+# 스킬: Figma 가져오기
 
-**Name**: `figma-import`
-**Description**: Analyze Figma design and create component mapping documentation
-**Category**: Figma-to-App Workflow
-**User-invocable**: Yes
-
----
-
-## Purpose
-
-Analyzes a Figma design file and generates comprehensive documentation mapping Figma components to shadcn/ui components, extracting design tokens, and establishing visual implementation guidelines.
+**이름**: `figma-import`
+**설명**: Figma 디자인을 분석하고 컴포넌트 매핑 문서 생성
+**카테고리**: Figma-to-App 워크플로우
+**사용자 실행 가능**: 예
 
 ---
 
-## Usage
+## 목적
+
+Figma 디자인 파일을 분석하고 Figma 컴포넌트를 shadcn/ui 컴포넌트에 매핑하는 포괄적인 문서를 생성하며, 디자인 토큰을 추출하고 시각적 구현 가이드라인을 수립합니다.
+
+---
+
+## 사용법
 
 ```
 /figma-import <figma-url>
 ```
 
-**Example**:
+**예시**:
 ```
 /figma-import https://www.figma.com/file/abc123/MyApp
 ```
 
 ---
 
-## Pre-conditions (Entry Gate)
+## 사전 조건 (입구 게이트)
 
-Before starting:
-- [ ] User provides valid Figma URL
-- [ ] Figma MCP server is available and configured
-- [ ] Project directory exists (for creating `docs/design/`)
+시작 전:
+- [ ] 사용자가 유효한 Figma URL 제공
+- [ ] Figma MCP 서버가 사용 가능하고 설정됨
+- [ ] 프로젝트 디렉토리가 존재함 (`docs/design/` 생성을 위해)
 
-**Note**: This is the first step in the Figma-to-App workflow - no previous steps required.
+**참고**: 이것은 Figma-to-App 워크플로우의 첫 번째 단계입니다 - 이전 단계 불필요.
 
 ---
 
-## Execution Flow
+## 실행 흐름
 
-### Step 1: Initialize
+### 단계 1: 초기화
 
-Display welcome message and confirm Figma URL:
+환영 메시지를 표시하고 Figma URL 확인:
 
 ```
-🎨 Figma Import Starting
+🎨 Figma 가져오기 시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Figma URL: {figma_url}
 
-This skill will:
-1. Analyze all Figma components and screens
-2. Map components to shadcn/ui equivalents
-3. Extract design tokens (colors, typography, spacing)
-4. Generate COMPONENT_MAPPING.md
-5. Generate DESIGN_SYSTEM.md
+이 스킬은 다음을 수행합니다:
+1. 모든 Figma 컴포넌트 및 화면 분석
+2. 컴포넌트를 shadcn/ui 동등물에 매핑
+3. 디자인 토큰 추출 (색상, 타이포그래피, 간격)
+4. COMPONENT_MAPPING.md 생성
+5. DESIGN_SYSTEM.md 생성
 
-Estimated time: 5-10 minutes
+예상 시간: 5-10분
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### Step 2: Create Directory Structure
+### 단계 2: 디렉토리 구조 생성
 
-Create necessary directories:
+필요한 디렉토리 생성:
 ```bash
 mkdir -p docs/design
 ```
 
-### Step 3: Launch Figma Analyzer Agent
+### 단계 3: Figma 분석기 에이전트 실행
 
-Invoke the `figma-analyzer` custom agent with the following task:
+다음 작업으로 `figma-analyzer` 커스텀 에이전트 호출:
 
-**Task for Agent**:
+**에이전트 작업**:
 ```
-Analyze the Figma design at {figma_url} and generate:
+{figma_url}의 Figma 디자인을 분석하고 다음을 생성하세요:
 
-1. COMPONENT_MAPPING.md - Complete mapping of every Figma component to shadcn/ui
-2. DESIGN_SYSTEM.md - Design tokens and visual system documentation
+1. COMPONENT_MAPPING.md - 모든 Figma 컴포넌트의 shadcn/ui 매핑
+2. DESIGN_SYSTEM.md - 디자인 토큰 및 시각적 시스템 문서
 
-Instructions:
-- Use Figma MCP to read the design file structure
-- Identify all components, frames, and screens
-- Map each Figma component to the most appropriate shadcn/ui component
-- For components without direct shadcn/ui equivalent, specify "Custom" and describe implementation
-- Extract all design tokens:
-  - Colors (primary, secondary, semantic, neutral)
-  - Typography (font families, sizes, weights, line heights)
-  - Spacing system (padding, margin, gap values)
-  - Border radius values
-  - Shadow/elevation system
-- Document responsive breakpoints if visible in Figma
-- Assign implementation priority based on dependencies
+지침:
+- Figma MCP를 사용하여 디자인 파일 구조 읽기
+- 모든 컴포넌트, 프레임, 화면 식별
+- 각 Figma 컴포넌트를 가장 적합한 shadcn/ui 컴포넌트에 매핑
+- 직접 shadcn/ui 동등물이 없는 컴포넌트는 "사용자 정의"로 지정하고 구현 설명
+- 모든 디자인 토큰 추출:
+  - 색상 (주요, 보조, 시맨틱, 중립)
+  - 타이포그래피 (폰트 패밀리, 크기, 두께, 줄 높이)
+  - 간격 시스템 (패딩, 마진, 갭 값)
+  - 테두리 반경 값
+  - 그림자/고도 시스템
+- Figma에 보이는 경우 반응형 중단점 문서화
+- 의존성에 따라 구현 우선순위 할당
 
-Output files:
+출력 파일:
 - docs/design/COMPONENT_MAPPING.md
 - docs/design/DESIGN_SYSTEM.md
 
-Refer to your built-in expertise for proper documentation structure.
+적절한 문서 구조를 위해 내장된 전문 지식 참조.
 ```
 
-**Agent invocation**:
+**에이전트 호출**:
 ```
-Use the Task tool with:
-- subagent_type: "figma-analyzer" (custom agent)
-- prompt: [task above]
-- description: "Analyze Figma design"
-```
-
-### Step 4: Monitor Progress
-
-While agent works, display progress indicator:
-```
-⏳ Analyzing Figma design...
-   - Reading Figma file structure
-   - Identifying components
-   - Mapping to shadcn/ui
-   - Extracting design tokens
+Task 도구 사용:
+- subagent_type: "figma-analyzer" (커스텀 에이전트)
+- prompt: [위의 작업]
+- description: "Figma 디자인 분석"
 ```
 
-### Step 5: Validate Outputs
+### 단계 4: 진행 상황 모니터링
 
-Once agent completes, verify outputs exist:
+에이전트 작업 중 진행 상황 표시기 표시:
+```
+⏳ Figma 디자인 분석 중...
+   - Figma 파일 구조 읽기
+   - 컴포넌트 식별
+   - shadcn/ui에 매핑
+   - 디자인 토큰 추출
+```
+
+### 단계 5: 출력 검증
+
+에이전트 완료 후 출력 존재 확인:
 
 ```bash
-# Check files exist
+# 파일 존재 확인
 ls docs/design/COMPONENT_MAPPING.md
 ls docs/design/DESIGN_SYSTEM.md
 ```
 
-Read both files to confirm content quality:
-- COMPONENT_MAPPING.md contains component inventory and mappings
-- DESIGN_SYSTEM.md contains color palette, typography, spacing
+두 파일 모두 읽어 콘텐츠 품질 확인:
+- COMPONENT_MAPPING.md에 컴포넌트 목록 및 매핑 포함
+- DESIGN_SYSTEM.md에 색상 팔레트, 타이포그래피, 간격 포함
 
-### Step 6: Verification (GATE 1: Figma Analysis)
+### 단계 6: 검증 (게이트 1: Figma 분석)
 
-Run automated validation checklist:
+자동화된 검증 체크리스트 실행:
 
 ```markdown
-## GATE 1: Figma Analysis Validation
+## 게이트 1: Figma 분석 검증
 
-### Automated Checks
-- [x] COMPONENT_MAPPING.md exists
-- [x] DESIGN_SYSTEM.md exists
-- [x] All Figma components are inventoried
-- [x] Each component has shadcn/ui mapping or "Custom" designation
-- [x] Color palette extracted (primary, secondary, semantic)
-- [x] Typography system documented
-- [x] Spacing system documented
-- [x] Implementation priority assigned
+### 자동화 확인
+- [x] COMPONENT_MAPPING.md 존재
+- [x] DESIGN_SYSTEM.md 존재
+- [x] 모든 Figma 컴포넌트 목록화
+- [x] 각 컴포넌트에 shadcn/ui 매핑 또는 "사용자 정의" 지정
+- [x] 색상 팔레트 추출 (주요, 보조, 시맨틱)
+- [x] 타이포그래피 시스템 문서화
+- [x] 간격 시스템 문서화
+- [x] 구현 우선순위 할당
 
-### Manual Verification Required
-- [ ] Component mappings are logical and accurate
-- [ ] Custom components are well-specified
-- [ ] Design tokens are complete (no missing colors/fonts)
-- [ ] No obvious components are missed
+### 수동 검증 필요
+- [ ] 컴포넌트 매핑이 논리적이고 정확함
+- [ ] 사용자 정의 컴포넌트가 잘 명세화됨
+- [ ] 디자인 토큰이 완전함 (색상/폰트 누락 없음)
+- [ ] 명백한 컴포넌트가 누락되지 않음
 ```
 
-Display validation results to user.
+검증 결과를 사용자에게 표시.
 
-### Step 7: User Approval
+### 단계 7: 사용자 승인
 
-Present summary and request approval:
+요약 제시 및 승인 요청:
 
 ```
-✅ Figma Analysis Complete
+✅ Figma 분석 완료
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📊 Analysis Summary:
-   - Total Figma Components: {count}
-   - Mapped to shadcn/ui: {mapped_count}
-   - Custom Components: {custom_count}
-   - Design Tokens Extracted: {token_count}
+📊 분석 요약:
+   - 총 Figma 컴포넌트: {count}
+   - shadcn/ui 매핑됨: {mapped_count}
+   - 사용자 정의 컴포넌트: {custom_count}
+   - 추출된 디자인 토큰: {token_count}
 
-📄 Generated Files:
+📄 생성된 파일:
    ✓ docs/design/COMPONENT_MAPPING.md
    ✓ docs/design/DESIGN_SYSTEM.md
 
-🔍 Please review the generated files:
-   1. Open docs/design/COMPONENT_MAPPING.md
-   2. Verify all components are correctly mapped
-   3. Open docs/design/DESIGN_SYSTEM.md
-   4. Verify design tokens match your Figma design
+🔍 생성된 파일을 검토하세요:
+   1. docs/design/COMPONENT_MAPPING.md 열기
+   2. 모든 컴포넌트가 올바르게 매핑되었는지 확인
+   3. docs/design/DESIGN_SYSTEM.md 열기
+   4. 디자인 토큰이 Figma 디자인과 일치하는지 확인
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-❓ Does this analysis look correct? Ready to proceed to PRD generation?
+❓ 이 분석이 올바르게 보이나요? PRD 생성을 진행할 준비가 되었나요?
 
-Type "yes" to approve and continue, or provide feedback for revisions.
+"yes"를 입력하여 승인하고 계속하거나, 수정을 위한 피드백을 제공하세요.
 ```
 
-Wait for user response:
-- If "yes" or affirmative: Proceed to exit
-- If feedback provided: Pass to figma-analyzer agent for revisions, re-validate
-- If "no": Ask what needs to be corrected
+사용자 응답 대기:
+- "yes" 또는 긍정적: 종료로 진행
+- 피드백 제공 시: figma-analyzer 에이전트에 수정 요청, 재검증
+- "no": 수정이 필요한 사항 질문
 
-### Step 8: Exit
+### 단계 8: 종료
 
-Once approved, display completion message:
+승인 후 완료 메시지 표시:
 
 ```
-🎉 GATE 1 PASSED: Figma Analysis Approved
+🎉 게이트 1 통과: Figma 분석 승인됨
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Next step: Generate PRD from this analysis
+다음 단계: 이 분석으로 PRD 생성
 
-Run: /prd-generate
+실행: /prd-generate
 
-This will:
-- Extract requirements from the Figma design
-- Conduct domain expert interview with you
-- Create comprehensive PRD and user scenarios
+이 스킬은:
+- Figma 디자인에서 요구 사항 추출
+- 당신과 도메인 전문가 인터뷰 진행
+- 포괄적인 PRD 및 사용자 시나리오 생성
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ---
 
-## Exit Criteria (GATE 1: Figma Analysis)
+## 종료 기준 (게이트 1: Figma 분석)
 
-This skill is complete when:
-- [x] `docs/design/COMPONENT_MAPPING.md` created
-- [x] `docs/design/DESIGN_SYSTEM.md` created
-- [x] All Figma components mapped to shadcn/ui or marked as "Custom"
-- [x] Design tokens extracted (colors, typography, spacing, etc.)
-- [x] Implementation priority assigned
-- [x] User has reviewed and approved the analysis
-
----
-
-## Agents Used
-
-- **figma-analyzer** (custom): Figma analysis and shadcn/ui mapping expert
+이 스킬은 다음 조건 충족 시 완료:
+- [x] `docs/design/COMPONENT_MAPPING.md` 생성됨
+- [x] `docs/design/DESIGN_SYSTEM.md` 생성됨
+- [x] 모든 Figma 컴포넌트가 shadcn/ui에 매핑되거나 "사용자 정의"로 표시됨
+- [x] 디자인 토큰 추출됨 (색상, 타이포그래피, 간격 등)
+- [x] 구현 우선순위 할당됨
+- [x] 사용자가 분석을 검토하고 승인함
 
 ---
 
-## Error Handling
+## 사용되는 에이전트
 
-### Figma MCP Not Available
+- **figma-analyzer** (커스텀): Figma 분석 및 shadcn/ui 매핑 전문가
+
+---
+
+## 오류 처리
+
+### Figma MCP 사용 불가
 ```
-❌ Error: Figma MCP server not available
+❌ 오류: Figma MCP 서버를 사용할 수 없습니다
 
-Please ensure the Figma MCP server is configured and running.
-Check your MCP settings and try again.
-```
-
-### Invalid Figma URL
-```
-❌ Error: Cannot access Figma file
-
-Possible issues:
-- Invalid Figma URL
-- File is private (check sharing settings)
-- Figma API token not configured
-
-Please verify the URL and try again.
+Figma MCP 서버가 설정되고 실행 중인지 확인하세요.
+MCP 설정을 확인하고 다시 시도하세요.
 ```
 
-### Incomplete Analysis
+### 유효하지 않은 Figma URL
 ```
-⚠️ Warning: Analysis may be incomplete
+❌ 오류: Figma 파일에 접근할 수 없습니다
 
-The following issues were detected:
-- Missing color tokens
-- No spacing system defined
+가능한 문제:
+- 유효하지 않은 Figma URL
+- 파일이 비공개임 (공유 설정 확인)
+- Figma API 토큰이 설정되지 않음
 
-Would you like to:
-1. Proceed anyway (you can add tokens manually)
-2. Retry analysis
-3. Provide additional Figma context
+URL을 확인하고 다시 시도하세요.
+```
+
+### 불완전한 분석
+```
+⚠️ 경고: 분석이 불완전할 수 있습니다
+
+다음 문제가 감지되었습니다:
+- 색상 토큰 누락
+- 간격 시스템 미정의
+
+다음 중 선택하세요:
+1. 그대로 진행 (수동으로 토큰 추가 가능)
+2. 분석 재시도
+3. 추가 Figma 컨텍스트 제공
 ```
 
 ---
 
-## Example Output Files
+## 예시 출력 파일
 
-### COMPONENT_MAPPING.md (excerpt)
+### COMPONENT_MAPPING.md (발췌)
 ```markdown
-# Figma Component Mapping
+# Figma 컴포넌트 매핑
 
-## Overview
-Total Components: 24
-Screens: 8
-shadcn/ui Mapped: 18
-Custom Components: 6
+## 개요
+총 컴포넌트: 24
+화면: 8
+shadcn/ui 매핑됨: 18
+사용자 정의 컴포넌트: 6
 
-## Component Inventory
+## 컴포넌트 목록
 
-### Navigation Components
-- **Header** → Custom layout with shadcn/ui Button
-- **Sidebar** → Custom layout with shadcn/ui NavigationMenu
-- **Breadcrumb** → shadcn/ui Breadcrumb
+### 내비게이션 컴포넌트
+- **헤더** → shadcn/ui Button을 포함한 사용자 정의 레이아웃
+- **사이드바** → shadcn/ui NavigationMenu를 포함한 사용자 정의 레이아웃
+- **브레드크럼** → shadcn/ui Breadcrumb
 
-### Form Components
-- **Login Form** → shadcn/ui Form + Input + Button
-- **Register Form** → shadcn/ui Form + Input + Button
-- **Post Editor** → Custom rich text editor + shadcn/ui Textarea
+### 폼 컴포넌트
+- **로그인 폼** → shadcn/ui Form + Input + Button
+- **등록 폼** → shadcn/ui Form + Input + Button
+- **게시물 에디터** → 사용자 정의 리치 텍스트 에디터 + shadcn/ui Textarea
 
 [...]
 ```
 
-### DESIGN_SYSTEM.md (excerpt)
+### DESIGN_SYSTEM.md (발췌)
 ```markdown
-# Design System
+# 디자인 시스템
 
-## Color Palette
+## 색상 팔레트
 
-### Primary Colors
-- Primary 500: #3B82F6 (Blue)
+### 주요 색상
+- Primary 500: #3B82F6 (파란색)
 - Primary 600: #2563EB
 - Primary 700: #1D4ED8
 
-### Semantic Colors
-- Success: #10B981
-- Error: #EF4444
-- Warning: #F59E0B
+### 시맨틱 색상
+- 성공: #10B981
+- 오류: #EF4444
+- 경고: #F59E0B
 
-## Typography
-- Font Family: Inter, sans-serif
-- Sizes: 12px, 14px, 16px, 20px, 24px, 32px
-- Weights: 400 (normal), 500 (medium), 600 (semibold), 700 (bold)
+## 타이포그래피
+- 폰트 패밀리: Inter, sans-serif
+- 크기: 12px, 14px, 16px, 20px, 24px, 32px
+- 두께: 400 (일반), 500 (중간), 600 (세미볼드), 700 (볼드)
 
 [...]
 ```
 
 ---
 
-## Tips for Users
+## 사용자를 위한 팁
 
-1. **Figma Preparation**: Before running this skill, ensure your Figma file is organized with named components and consistent styles
-2. **Access**: Make sure the Figma file is shared with the appropriate permissions
-3. **Review Carefully**: The generated mappings are the foundation for implementation - verify them thoroughly
-4. **Iterate**: If mappings are incorrect, provide specific feedback and re-run
-
----
-
-## Related Skills
-
-- **Next**: `/prd-generate` - Generate PRD from Figma analysis
-- **Series**: Part 1 of 6 in Figma-to-App workflow
+1. **Figma 준비**: 이 스킬을 실행하기 전에 Figma 파일이 명명된 컴포넌트와 일관된 스타일로 구성되어 있는지 확인하세요
+2. **접근**: Figma 파일이 적절한 권한으로 공유되어 있는지 확인하세요
+3. **꼼꼼히 검토**: 생성된 매핑은 구현의 기초입니다 - 철저히 검증하세요
+4. **반복**: 매핑이 올바르지 않으면 구체적인 피드백을 제공하고 재실행하세요
 
 ---
 
-## Notes
+## 관련 스킬
 
-- This skill does NOT modify the Figma file - it only reads and analyzes
-- Design tokens can be manually edited after generation if needed
-- Custom components will require manual implementation planning in later stages
-- The generated documentation serves as the contract between design and implementation
+- **다음**: `/prd-generate` - Figma 분석에서 PRD 생성
+- **시리즈**: Figma-to-App 워크플로우의 1/6
+
+---
+
+## 참고 사항
+
+- 이 스킬은 Figma 파일을 수정하지 않습니다 - 읽기 및 분석만 수행
+- 생성 후 필요한 경우 디자인 토큰을 수동으로 편집 가능
+- 사용자 정의 컴포넌트는 이후 단계에서 수동 구현 계획이 필요
+- 생성된 문서는 디자인과 구현 사이의 계약 역할을 합니다

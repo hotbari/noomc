@@ -1,569 +1,569 @@
-# Skill: Architecture Design
+# 스킬: 아키텍처 설계
 
-**Name**: `architecture-design`
-**Description**: Design DDD-based fullstack architecture and create implementation plan
-**Category**: Figma-to-App Workflow
-**User-invocable**: Yes
-
----
-
-## Purpose
-
-Designs a comprehensive Domain-Driven Design (DDD) based fullstack architecture for Next.js + FastAPI, makes technology stack decisions, and creates a detailed module-by-module implementation plan.
+**이름**: `architecture-design`
+**설명**: DDD 기반 풀스택 아키텍처 설계 및 구현 계획 수립
+**카테고리**: Figma-to-App 워크플로우
+**사용자 실행 가능**: 예
 
 ---
 
-## Usage
+## 목적
+
+Next.js + FastAPI를 위한 포괄적인 도메인 주도 설계(DDD) 기반 풀스택 아키텍처를 설계하고, 기술 스택 결정을 내리며, 모듈별 상세 구현 계획을 수립합니다.
+
+---
+
+## 사용법
 
 ```
 /architecture-design [--stack="tech1,tech2"]
 ```
 
-**Optional Arguments**:
-- `--stack`: User-specified technologies (e.g., `--stack="postgresql,redis"`)
+**선택적 인수**:
+- `--stack`: 사용자 지정 기술 (예: `--stack="postgresql,redis"`)
 
-**Example**:
+**예시**:
 ```
 /architecture-design
 /architecture-design --stack="postgresql,redis,rabbitmq"
 ```
 
-**Prerequisites**: Must have completed `/prd-generate` first.
+**사전 조건**: `/prd-generate`를 먼저 완료해야 합니다.
 
 ---
 
-## Pre-conditions (Entry Gate)
+## 사전 조건 (입구 게이트)
 
-Before starting:
-- [x] GATE 2 passed: PRD validated
-- [x] `docs/requirements/PRD.md` exists
-- [x] `docs/requirements/USER_SCENARIOS.md` exists
-- [ ] User available for architecture approval discussion (10-15 minutes)
+시작 전:
+- [x] 게이트 2 통과: PRD 검증됨
+- [x] `docs/requirements/PRD.md` 존재
+- [x] `docs/requirements/USER_SCENARIOS.md` 존재
+- [ ] 사용자가 아키텍처 승인 논의 가능 (10-15분)
 
 ---
 
-## Execution Flow
+## 실행 흐름
 
-### Step 1: Initialize
+### 단계 1: 초기화
 
-Display welcome message:
+환영 메시지 표시:
 
 ```
-🏗️ Architecture Design Starting
+🏗️ 아키텍처 설계 시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This skill will:
-1. Analyze PRD requirements
-2. Design DDD-based fullstack architecture
-3. Select technology stack (or use your specified stack)
-4. Create detailed implementation plan
-5. Generate implementation checklist
-6. Request your approval on key decisions
+이 스킬은 다음을 수행합니다:
+1. PRD 요구 사항 분석
+2. DDD 기반 풀스택 아키텍처 설계
+3. 기술 스택 선택 (또는 지정된 스택 사용)
+4. 상세 구현 계획 수립
+5. 구현 체크리스트 생성
+6. 주요 결정 사항에 대한 승인 요청
 
-Estimated time: 15-25 minutes
+예상 시간: 15-25분
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### Step 2: Check User-Specified Stack
+### 단계 2: 사용자 지정 스택 확인
 
-If user provided `--stack`:
+사용자가 `--stack`을 제공한 경우:
 ```
-📦 Using specified technology stack:
+📦 지정된 기술 스택 사용:
    - {tech1}
    - {tech2}
    - {tech3}
 
-These will be prioritized in architecture design.
+아키텍처 설계에 우선적으로 반영합니다.
 ```
 
-If not:
+그렇지 않은 경우:
 ```
-📦 Technology stack will be selected based on PRD requirements.
+📦 PRD 요구 사항에 따라 기술 스택을 선택합니다.
 ```
 
-### Step 3: Create Directory Structure
+### 단계 3: 디렉토리 구조 생성
 
 ```bash
 mkdir -p docs/design docs/implementation shared/types
 ```
 
-### Step 4: Launch Fullstack DDD Architect Agent
+### 단계 4: 풀스택 DDD 아키텍트 에이전트 실행
 
-Invoke `fullstack-ddd-architect` agent:
+`fullstack-ddd-architect` 에이전트 호출:
 
-**Task for Agent**:
+**에이전트 작업**:
 ```
-Design a complete fullstack DDD architecture based on the PRD.
+PRD를 기반으로 완전한 풀스택 DDD 아키텍처를 설계하세요.
 
-Input files:
+입력 파일:
 - docs/requirements/PRD.md
 - docs/requirements/USER_SCENARIOS.md
-{if --stack provided: - User-specified stack: {stack_list}}
+{--stack 제공 시: - 사용자 지정 스택: {stack_list}}
 
-Instructions:
+지침:
 
-1. TECHNOLOGY STACK SELECTION
-   {if --stack:
-   - Use the user-specified technologies: {stack_list}
-   - Verify they're appropriate for the requirements
-   - Document why they're suitable
+1. 기술 스택 선택
+   {--stack 제공 시:
+   - 사용자 지정 기술 사용: {stack_list}
+   - 요구 사항에 적합한지 확인
+   - 적합한 이유 문서화
    }
-   {if not --stack:
-   - Analyze PRD requirements
-   - Choose appropriate technologies:
-     * Database: PostgreSQL, MongoDB, or MySQL
-     * Caching: Redis, Memcached, or none
-     * ORM: SQLAlchemy (backend), Prisma (frontend if needed)
-     * State management: React Query + Zustand/Jotai/Context
-     * Message queue (if needed): RabbitMQ, Kafka, or none
-   - Document selection rationale
+   {--stack 미제공 시:
+   - PRD 요구 사항 분석
+   - 적절한 기술 선택:
+     * 데이터베이스: PostgreSQL, MongoDB, 또는 MySQL
+     * 캐싱: Redis, Memcached, 또는 없음
+     * ORM: SQLAlchemy (백엔드), Prisma (필요 시 프론트엔드)
+     * 상태 관리: React Query + Zustand/Jotai/Context
+     * 메시지 큐 (필요 시): RabbitMQ, Kafka, 또는 없음
+   - 선택 이유 문서화
    }
 
-2. DDD ARCHITECTURE DESIGN
-   - Identify bounded contexts from PRD
-   - Define aggregates, entities, value objects for each context
-   - Define repository interfaces
-   - Define domain services
-   - Design context map (relationships between contexts)
-   - Plan domain events (if needed)
+2. DDD 아키텍처 설계
+   - PRD에서 경계 컨텍스트 식별
+   - 각 컨텍스트의 애그리게이트, 엔티티, 값 객체 정의
+   - 리포지토리 인터페이스 정의
+   - 도메인 서비스 정의
+   - 컨텍스트 맵 설계 (컨텍스트 간 관계)
+   - 도메인 이벤트 계획 (필요 시)
 
-3. FULLSTACK LAYER DESIGN
-   Backend (FastAPI):
-   - API layer structure (endpoints)
-   - Application layer (use cases)
-   - Domain layer (DDD models)
-   - Infrastructure layer (repositories, DB, external services)
+3. 풀스택 레이어 설계
+   백엔드 (FastAPI):
+   - API 레이어 구조 (엔드포인트)
+   - 애플리케이션 레이어 (유스케이스)
+   - 도메인 레이어 (DDD 모델)
+   - 인프라 레이어 (리포지토리, DB, 외부 서비스)
 
-   Frontend (Next.js):
-   - App Router structure (pages, layouts)
-   - Component organization (ui, features, layouts)
-   - API client structure
-   - State management approach
+   프론트엔드 (Next.js):
+   - App Router 구조 (페이지, 레이아웃)
+   - 컴포넌트 구성 (ui, features, layouts)
+   - API 클라이언트 구조
+   - 상태 관리 방식
 
-   Shared:
-   - API contract types (shared/types/)
+   공유:
+   - API 계약 타입 (shared/types/)
 
-4. IMPLEMENTATION PLAN
-   Create docs/implementation/PLAN.md with:
-   - Technology stack decision table
-   - Architecture overview
-   - Bounded contexts and aggregates
-   - Detailed module breakdown by phase:
-     * Phase 0: Project setup
-     * Phase 1: Authentication & user management
-     * Phase 2+: Feature domains (from PRD)
+4. 구현 계획
+   docs/implementation/PLAN.md 생성:
+   - 기술 스택 결정 테이블
+   - 아키텍처 개요
+   - 경계 컨텍스트 및 애그리게이트
+   - 단계별 상세 모듈 분해:
+     * 0단계: 프로젝트 설정
+     * 1단계: 인증 및 사용자 관리
+     * 2단계+: 기능 도메인 (PRD 기반)
 
-   For EACH module:
-   - Module name and ID (e.g., "Module 1.1: User Domain Model")
-   - Type: Frontend, Backend, or Shared
-   - Dependencies: Which modules must complete first
-   - Parallel execution: Can it run in parallel with others?
-   - Detailed task list
-   - Deliverables (files to create)
+   각 모듈에 대해:
+   - 모듈 이름 및 ID (예: "모듈 1.1: 사용자 도메인 모델")
+   - 타입: 프론트엔드, 백엔드, 또는 공유
+   - 의존성: 먼저 완료해야 할 모듈
+   - 병렬 실행: 다른 모듈과 병렬로 실행 가능 여부
+   - 상세 작업 목록
+   - 결과물 (생성할 파일)
 
-   Include dependency graph showing parallelizable modules
+   병렬화 가능한 모듈을 보여주는 의존성 그래프 포함
 
-5. IMPLEMENTATION CHECKLIST
-   Create docs/implementation/CHECKLIST.md mapping:
-   - Each PRD requirement (FR-XXX) to implementation tasks
-   - Each NFR to validation criteria
-   - All deliverables
+5. 구현 체크리스트
+   docs/implementation/CHECKLIST.md 생성:
+   - 각 PRD 요구 사항 (FR-XXX)을 구현 작업에 매핑
+   - 각 NFR을 검증 기준에 매핑
+   - 모든 결과물
 
-6. API SCHEMAS
-   Create initial shared/types/ TypeScript definitions:
-   - User types
-   - Auth types
-   - [Other domain types from PRD]
+6. API 스키마
+   초기 shared/types/ TypeScript 정의 생성:
+   - 사용자 타입
+   - 인증 타입
+   - [PRD의 기타 도메인 타입]
 
-Refer to your built-in DDD expertise and architecture templates.
+내장된 DDD 전문 지식 및 아키텍처 템플릿 참조.
 
-Output files:
+출력 파일:
 - docs/design/ARCHITECTURE.md
 - docs/implementation/PLAN.md
 - docs/implementation/CHECKLIST.md
-- shared/types/*.ts (initial schemas)
+- shared/types/*.ts (초기 스키마)
 ```
 
-Display progress:
+진행 상황 표시:
 ```
-⏳ Designing architecture...
-   - Analyzing PRD requirements
-   - Selecting technology stack
-   - Modeling domain with DDD
-   - Planning implementation phases
-   - Creating module breakdown
+⏳ 아키텍처 설계 중...
+   - PRD 요구 사항 분석
+   - 기술 스택 선택
+   - DDD로 도메인 모델링
+   - 구현 단계 계획
+   - 모듈 분해 생성
 ```
 
-### Step 5: Present Technology Stack Decision
+### 단계 5: 기술 스택 결정 제시
 
-Once agent completes stack selection, present to user for approval:
+에이전트가 스택 선택을 완료하면 사용자에게 승인 요청:
 
 ```
-📦 Technology Stack Recommendation
+📦 기술 스택 권고안
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Fixed Stack:
-- Frontend: Next.js 14+, TypeScript, Tailwind CSS, shadcn/ui
-- Backend: FastAPI, Python 3.11+
-- Deployment: Docker Compose
+고정 스택:
+- 프론트엔드: Next.js 14+, TypeScript, Tailwind CSS, shadcn/ui
+- 백엔드: FastAPI, Python 3.11+
+- 배포: Docker Compose
 
-Selected Stack:
-- Database: PostgreSQL 15
-  Reason: PRD requires complex queries (filtering, sorting,
-  pagination) and relational data (users → posts → comments)
+선택된 스택:
+- 데이터베이스: PostgreSQL 15
+  이유: PRD에서 복잡한 쿼리 (필터링, 정렬, 페이지네이션)와
+  관계형 데이터 (사용자 → 게시물 → 댓글) 필요
 
-- Caching: Redis 7
-  Reason: PRD mentions high traffic and real-time features;
-  Redis provides session storage and pub/sub
+- 캐싱: Redis 7
+  이유: PRD에서 높은 트래픽과 실시간 기능 언급;
+  Redis는 세션 저장 및 pub/sub 제공
 
-- ORM: SQLAlchemy (backend), Prisma (frontend if needed)
+- ORM: SQLAlchemy (백엔드), Prisma (필요 시 프론트엔드)
 
-- State Management: React Query (server state) + Zustand (UI state)
-  Reason: Separation of concerns; React Query for API data,
-  Zustand for lightweight global UI state
+- 상태 관리: React Query (서버 상태) + Zustand (UI 상태)
+  이유: 관심사 분리; React Query는 API 데이터,
+  Zustand는 가벼운 전역 UI 상태 관리
 
-- Message Queue: None (deferred)
-  Reason: No background job requirements in MVP
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Alternative Options Considered:
-- MongoDB: Rejected because data is highly relational
-- Redis only (no PostgreSQL): Rejected because need persistent storage
-- Redux Toolkit: Rejected in favor of simpler Zustand
+- 메시지 큐: 없음 (보류)
+  이유: MVP에 백그라운드 작업 요구 사항 없음
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-❓ Does this technology stack make sense for your project?
-
-Type "yes" to approve, or suggest alternatives.
-```
-
-Wait for user response:
-- If approved: Continue
-- If alternatives suggested: Discuss trade-offs, update architecture
-
-### Step 6: Present Architecture Overview
-
-Present high-level architecture:
-
-```
-🏗️ Architecture Overview
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Bounded Contexts:
-1. Authentication: User login, registration, JWT
-2. User Management: Profiles, roles, permissions
-3. Posts: Create, read, update, delete posts
-4. Comments: Comment on posts
-
-Context Map:
-- Authentication → User Management (upstream)
-- User Management → Posts (user owns posts)
-- Posts → Comments (post has comments)
-
-Key Aggregates:
-- User (root: User entity)
-- Post (root: Post entity, contains Comment entities)
-
-Backend Layer Structure:
-- API layer (FastAPI routers)
-- Application layer (use cases)
-- Domain layer (DDD models)
-- Infrastructure layer (repositories, DB)
-
-Frontend Structure:
-- App Router (Next.js pages)
-- Features (domain-specific components)
-- UI (shadcn/ui components)
-- API client (API calls)
+검토된 대안:
+- MongoDB: 데이터가 고도로 관계형이므로 제외
+- Redis만 (PostgreSQL 없음): 영구 저장소 필요로 제외
+- Redux Toolkit: 더 단순한 Zustand로 대체
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Full details in: docs/design/ARCHITECTURE.md
+❓ 이 기술 스택이 프로젝트에 적합한가요?
 
-❓ Does this architecture direction make sense?
-
-Review the file and provide feedback or approve.
+"yes"를 입력하여 승인하거나 대안을 제안하세요.
 ```
 
-### Step 7: Present Implementation Plan
+사용자 응답 대기:
+- 승인 시: 계속 진행
+- 대안 제안 시: 트레이드오프 논의, 아키텍처 업데이트
 
-Show implementation plan summary:
+### 단계 6: 아키텍처 개요 제시
+
+고수준 아키텍처 제시:
 
 ```
-📋 Implementation Plan Summary
+🏗️ 아키텍처 개요
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Total Modules: 28
-Phases: 4
+경계 컨텍스트:
+1. 인증: 사용자 로그인, 등록, JWT
+2. 사용자 관리: 프로필, 역할, 권한
+3. 게시물: 게시물 생성, 조회, 수정, 삭제
+4. 댓글: 게시물에 댓글 작성
 
-Phase 0: Project Setup (4 modules)
-- Frontend: Next.js + Tailwind + shadcn/ui
-- Backend: FastAPI + SQLAlchemy
-- Shared: API type definitions
-- Infrastructure: PostgreSQL + Redis
+컨텍스트 맵:
+- 인증 → 사용자 관리 (상위)
+- 사용자 관리 → 게시물 (사용자가 게시물 소유)
+- 게시물 → 댓글 (게시물이 댓글 포함)
 
-Phase 1: Authentication & User Management (9 modules)
-- Backend modules: 5 (User domain, repository, use cases, API)
-- Frontend modules: 4 (Login/register forms, auth state, pages)
-- Parallelizable: 6 modules can run in parallel
+주요 애그리게이트:
+- 사용자 (루트: User 엔티티)
+- 게시물 (루트: Post 엔티티, Comment 엔티티 포함)
 
-Phase 2: Posts Domain (8 modules)
-- Backend modules: 4
-- Frontend modules: 4
-- Parallelizable: 5 modules
+백엔드 레이어 구조:
+- API 레이어 (FastAPI 라우터)
+- 애플리케이션 레이어 (유스케이스)
+- 도메인 레이어 (DDD 모델)
+- 인프라 레이어 (리포지토리, DB)
 
-Phase 3: Comments Domain (7 modules)
-- Backend modules: 3
-- Frontend modules: 4
-- Parallelizable: 4 modules
-
-Dependency Graph:
-Phase 0 → Phase 1 → Phase 2 → Phase 3
-Within phases: Multiple modules can run in parallel
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Full details in: docs/implementation/PLAN.md
-Checklist in: docs/implementation/CHECKLIST.md
-
-❓ Does this implementation order make sense?
-
-Review and provide feedback.
-```
-
-### Step 8: Trade-off Discussion
-
-Present any major trade-offs for user decision:
-
-```
-⚖️ Architectural Trade-offs
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. Caching Strategy
-
-   Option A: Redis caching (Recommended)
-   - Pros: Fast reads, scales well, supports pub/sub
-   - Cons: Additional infrastructure complexity
-   - Use when: High traffic expected
-
-   Option B: No caching (Simpler)
-   - Pros: Simpler setup, fewer moving parts
-   - Cons: Slower performance, more DB load
-   - Use when: Low traffic, simplicity preferred
-
-   Current selection: Option A (Redis)
-   Reason: PRD mentions high traffic expectations
-
-   ❓ Keep Redis or simplify?
-
-2. Real-time Updates
-
-   Option A: WebSocket (Complex)
-   - Pros: True real-time, instant updates
-   - Cons: Requires WebSocket server, more complex
-
-   Option B: Polling (Simple)
-   - Pros: Simple HTTP, easier to implement
-   - Cons: Not instant (30s delay), more requests
-
-   Current selection: Option B (Polling)
-   Reason: Simpler for MVP, good enough for most use cases
-
-   ❓ Is polling acceptable, or do you need WebSocket?
+프론트엔드 구조:
+- App Router (Next.js 페이지)
+- Features (도메인별 컴포넌트)
+- UI (shadcn/ui 컴포넌트)
+- API 클라이언트 (API 호출)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Please provide your preferences.
+상세 내용: docs/design/ARCHITECTURE.md
+
+❓ 이 아키텍처 방향이 적합한가요?
+
+파일을 검토하고 피드백을 제공하거나 승인하세요.
 ```
 
-Wait for user decisions. Update architecture accordingly.
+### 단계 7: 구현 계획 제시
 
-### Step 9: Validation (GATE 3 Part 1)
+구현 계획 요약 표시:
 
-Automated validation:
+```
+📋 구현 계획 요약
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+총 모듈: 28
+단계: 4
+
+0단계: 프로젝트 설정 (4개 모듈)
+- 프론트엔드: Next.js + Tailwind + shadcn/ui
+- 백엔드: FastAPI + SQLAlchemy
+- 공유: API 타입 정의
+- 인프라: PostgreSQL + Redis
+
+1단계: 인증 및 사용자 관리 (9개 모듈)
+- 백엔드 모듈: 5개 (사용자 도메인, 리포지토리, 유스케이스, API)
+- 프론트엔드 모듈: 4개 (로그인/등록 폼, 인증 상태, 페이지)
+- 병렬화 가능: 6개 모듈 병렬 실행 가능
+
+2단계: 게시물 도메인 (8개 모듈)
+- 백엔드 모듈: 4개
+- 프론트엔드 모듈: 4개
+- 병렬화 가능: 5개 모듈
+
+3단계: 댓글 도메인 (7개 모듈)
+- 백엔드 모듈: 3개
+- 프론트엔드 모듈: 4개
+- 병렬화 가능: 4개 모듈
+
+의존성 그래프:
+0단계 → 1단계 → 2단계 → 3단계
+단계 내: 여러 모듈 병렬 실행 가능
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+상세 내용: docs/implementation/PLAN.md
+체크리스트: docs/implementation/CHECKLIST.md
+
+❓ 이 구현 순서가 합리적인가요?
+
+검토하고 피드백을 제공하세요.
+```
+
+### 단계 8: 트레이드오프 논의
+
+사용자 결정을 위한 주요 트레이드오프 제시:
+
+```
+⚖️ 아키텍처 트레이드오프
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. 캐싱 전략
+
+   옵션 A: Redis 캐싱 (권장)
+   - 장점: 빠른 읽기, 확장성, pub/sub 지원
+   - 단점: 추가 인프라 복잡성
+   - 사용 시기: 높은 트래픽 예상
+
+   옵션 B: 캐싱 없음 (단순)
+   - 장점: 단순한 설정, 구성 요소 최소화
+   - 단점: 느린 성능, DB 부하 증가
+   - 사용 시기: 낮은 트래픽, 단순성 선호
+
+   현재 선택: 옵션 A (Redis)
+   이유: PRD에서 높은 트래픽 예상 언급
+
+   ❓ Redis 유지 또는 단순화?
+
+2. 실시간 업데이트
+
+   옵션 A: WebSocket (복잡)
+   - 장점: 진정한 실시간, 즉각적인 업데이트
+   - 단점: WebSocket 서버 필요, 더 복잡
+
+   옵션 B: 폴링 (단순)
+   - 장점: 단순한 HTTP, 구현 쉬움
+   - 단점: 즉각적이지 않음 (30초 지연), 요청 증가
+
+   현재 선택: 옵션 B (폴링)
+   이유: MVP에서 단순성, 대부분의 사용 사례에 충분
+
+   ❓ 폴링 수용 가능, 또는 WebSocket 필요?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+선호 사항을 제공해 주세요.
+```
+
+사용자 결정 대기. 그에 따라 아키텍처 업데이트.
+
+### 단계 9: 검증 (게이트 3 파트 1)
+
+자동화된 검증:
 
 ```markdown
-## GATE 3: Design Review Checklist
+## 게이트 3: 설계 검토 체크리스트
 
-### DDD Principles
-- [x] Bounded contexts identified
-- [x] Aggregates properly defined
-- [x] Repository interfaces in domain layer
-- [x] Domain layer has no framework dependencies
-- [x] Entities and value objects separated
+### DDD 원칙
+- [x] 경계 컨텍스트 식별됨
+- [x] 애그리게이트 올바르게 정의됨
+- [x] 도메인 레이어에 리포지토리 인터페이스
+- [x] 도메인 레이어에 프레임워크 의존성 없음
+- [x] 엔티티와 값 객체 분리됨
 
-### Architecture Quality
-- [x] Dependencies resolved (clear order)
-- [x] Parallel execution opportunities identified
-- [x] Scalability considered
-- [x] Test strategy included
+### 아키텍처 품질
+- [x] 의존성 해결됨 (명확한 순서)
+- [x] 병렬 실행 기회 식별됨
+- [x] 확장성 고려됨
+- [x] 테스트 전략 포함됨
 
-### Implementation Plan
-- [x] All PRD requirements mapped to modules
-- [x] Each module has clear deliverables
-- [x] Dependencies explicitly stated
-- [x] Frontend and backend clearly separated
+### 구현 계획
+- [x] 모든 PRD 요구 사항이 모듈에 매핑됨
+- [x] 각 모듈에 명확한 결과물
+- [x] 의존성 명시됨
+- [x] 프론트엔드와 백엔드 명확히 분리됨
 
-### Completeness
-- [x] Technology stack decided and justified
-- [x] ARCHITECTURE.md created
-- [x] PLAN.md created
-- [x] CHECKLIST.md created
-- [x] shared/types/ initialized
+### 완전성
+- [x] 기술 스택 결정 및 정당화됨
+- [x] ARCHITECTURE.md 생성됨
+- [x] PLAN.md 생성됨
+- [x] CHECKLIST.md 생성됨
+- [x] shared/types/ 초기화됨
 ```
 
-### Step 10: Final User Approval
+### 단계 10: 최종 사용자 승인
 
-Request final approval:
+최종 승인 요청:
 
 ```
-✅ Architecture Design Complete
+✅ 아키텍처 설계 완료
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📊 Design Summary:
-   - Bounded Contexts: 4
-   - Total Modules: 28
-   - Implementation Phases: 4
-   - Technology Stack: Defined and justified
+📊 설계 요약:
+   - 경계 컨텍스트: 4개
+   - 총 모듈: 28개
+   - 구현 단계: 4개
+   - 기술 스택: 정의 및 정당화됨
 
-📄 Generated Files:
-   ✓ docs/design/ARCHITECTURE.md (DDD architecture)
-   ✓ docs/implementation/PLAN.md (detailed plan)
-   ✓ docs/implementation/CHECKLIST.md (PRD mapping)
-   ✓ shared/types/*.ts (API schemas)
+📄 생성된 파일:
+   ✓ docs/design/ARCHITECTURE.md (DDD 아키텍처)
+   ✓ docs/implementation/PLAN.md (상세 계획)
+   ✓ docs/implementation/CHECKLIST.md (PRD 매핑)
+   ✓ shared/types/*.ts (API 스키마)
 
-🎯 Key Decisions:
-   ✓ Technology stack approved
-   ✓ Architecture direction confirmed
-   ✓ Implementation order defined
-   ✓ Trade-offs decided
+🎯 주요 결정:
+   ✓ 기술 스택 승인됨
+   ✓ 아키텍처 방향 확인됨
+   ✓ 구현 순서 정의됨
+   ✓ 트레이드오프 결정됨
 
-🔍 Please review:
-   1. Technology stack makes sense
-   2. Architecture direction is sound
-   3. Implementation order is logical
-   4. All trade-offs are acceptable
-   5. No questions remain
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-❓ Final approval: Is this architecture ready for implementation?
-
-Type "yes" to approve and proceed to implementation phase.
-```
-
-Wait for user approval:
-- If "yes": Proceed to exit
-- If concerns: Address them, update architecture
-
-### Step 11: Exit
-
-Once approved:
-
-```
-🎉 GATE 3 PASSED: Architecture Approved
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Next step: Implement the application based on this architecture
-
-Run: /implement
-
-This will:
-- Set up frontend and backend projects
-- Implement all modules according to PLAN.md
-- Track progress with Shrimp Task Manager
-- Write unit tests for each module
-- Validate against CHECKLIST.md
-
-This is the most time-intensive phase. Grab a coffee! ☕
+🔍 검토 사항:
+   1. 기술 스택이 합리적인지
+   2. 아키텍처 방향이 적절한지
+   3. 구현 순서가 논리적인지
+   4. 모든 트레이드오프 수용 가능한지
+   5. 남은 질문이 없는지
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ 최종 승인: 이 아키텍처로 구현을 시작할 준비가 되었나요?
+
+"yes"를 입력하여 승인하고 구현 단계로 진행하세요.
+```
+
+사용자 승인 대기:
+- "yes": 종료로 진행
+- 우려 사항 시: 해결 후 아키텍처 업데이트
+
+### 단계 11: 종료
+
+승인 후:
+
+```
+🎉 게이트 3 통과: 아키텍처 승인됨
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+다음 단계: 이 아키텍처를 기반으로 애플리케이션 구현
+
+실행: /implement
+
+이 스킬은:
+- 프론트엔드 및 백엔드 프로젝트 설정
+- PLAN.md에 따라 모든 모듈 구현
+- Shrimp Task Manager로 진행 상황 추적
+- 각 모듈에 대한 단위 테스트 작성
+- CHECKLIST.md에 대한 검증
+
+이것은 가장 시간이 많이 소요되는 단계입니다. 커피 한 잔 드세요! ☕
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ---
 
-## Exit Criteria (GATE 3: Design Review)
+## 종료 기준 (게이트 3: 설계 검토)
 
-This skill is complete when:
-- [x] Technology stack selected and justified
-- [x] DDD architecture designed (bounded contexts, aggregates)
-- [x] `docs/design/ARCHITECTURE.md` created
-- [x] `docs/implementation/PLAN.md` created with module breakdown
-- [x] `docs/implementation/CHECKLIST.md` created
-- [x] `shared/types/` initialized with API schemas
-- [x] All dependencies identified
-- [x] Parallel execution opportunities identified
-- [x] Trade-offs discussed and decided
-- [x] User approved architecture direction
-- [x] User approved technology stack
-- [x] User approved implementation order
-
----
-
-## Agents Used
-
-- **fullstack-ddd-architect** (custom): DDD architecture and implementation planning expert
+이 스킬은 다음 조건 충족 시 완료:
+- [x] 기술 스택 선택 및 정당화됨
+- [x] DDD 아키텍처 설계됨 (경계 컨텍스트, 애그리게이트)
+- [x] `docs/design/ARCHITECTURE.md` 생성됨
+- [x] 모듈 분해가 포함된 `docs/implementation/PLAN.md` 생성됨
+- [x] `docs/implementation/CHECKLIST.md` 생성됨
+- [x] API 스키마로 `shared/types/` 초기화됨
+- [x] 모든 의존성 식별됨
+- [x] 병렬 실행 기회 식별됨
+- [x] 트레이드오프 논의 및 결정됨
+- [x] 사용자가 아키텍처 방향 승인
+- [x] 사용자가 기술 스택 승인
+- [x] 사용자가 구현 순서 승인
 
 ---
 
-## Error Handling
+## 사용되는 에이전트
 
-### Missing PRD
+- **fullstack-ddd-architect** (커스텀): DDD 아키텍처 및 구현 계획 전문가
+
+---
+
+## 오류 처리
+
+### PRD 누락
 ```
-❌ Error: PRD not found
+❌ 오류: PRD를 찾을 수 없습니다
 
-Please run /prd-generate first.
-```
-
-### User Rejects Stack
-```
-⚠️ User rejected technology stack
-
-User concerns:
-- Prefers MongoDB over PostgreSQL
-
-Updating architecture to use MongoDB...
-(Re-running architect agent with new constraint)
+먼저 /prd-generate를 실행하세요.
 ```
 
-### Conflicting Requirements
+### 사용자가 스택 거부
 ```
-❌ Architecture Issue: Conflicting Requirements
+⚠️ 사용자가 기술 스택 거부
 
-FR-005 requires immediate real-time updates (WebSocket)
-FR-012 requires simplicity (no complex infrastructure)
+사용자 우려 사항:
+- PostgreSQL 대신 MongoDB 선호
 
-These conflict. Please clarify priority:
-1. Prioritize real-time (accept complexity)
-2. Prioritize simplicity (use polling instead)
-3. Revise requirements
+MongoDB를 사용하도록 아키텍처 업데이트 중...
+(새로운 제약 조건으로 아키텍트 에이전트 재실행)
+```
+
+### 충돌하는 요구 사항
+```
+❌ 아키텍처 문제: 충돌하는 요구 사항
+
+FR-005는 즉각적인 실시간 업데이트 필요 (WebSocket)
+FR-012는 단순성 필요 (복잡한 인프라 없음)
+
+이 두 요구 사항이 충돌합니다. 우선순위를 명확히 해주세요:
+1. 실시간 우선 (복잡성 수용)
+2. 단순성 우선 (폴링 사용)
+3. 요구 사항 수정
 ```
 
 ---
 
-## Tips for Users
+## 사용자를 위한 팁
 
-1. **Technology Preferences**: If you have strong technology preferences, use `--stack` argument
-2. **Trade-offs**: There's no perfect architecture - choose based on your priorities (simplicity vs features)
-3. **Iteration**: Architecture can evolve - start simple, add complexity when needed
-4. **Trust the Process**: DDD may seem complex initially, but it pays off in maintainability
-
----
-
-## Related Skills
-
-- **Previous**: `/prd-generate` - PRD generation (must complete first)
-- **Next**: `/implement` - Implementation
-- **Series**: Part 3 of 6 in Figma-to-App workflow
+1. **기술 선호도**: 강한 기술 선호가 있는 경우 `--stack` 인수 사용
+2. **트레이드오프**: 완벽한 아키텍처는 없음 - 우선순위 (단순성 vs 기능)에 따라 선택
+3. **반복**: 아키텍처는 발전 가능 - 단순하게 시작하고 필요시 복잡성 추가
+4. **프로세스 신뢰**: DDD는 처음에 복잡해 보이지만 유지 관리성에서 보상
 
 ---
 
-## Notes
+## 관련 스킬
 
-- This skill focuses on planning, not implementation
-- Architecture documents serve as blueprints for `/implement` skill
-- Module-level breakdown enables parallel development by multiple agents
-- Checklist ensures traceability from PRD to code
+- **이전**: `/prd-generate` - PRD 생성 (먼저 완료 필요)
+- **다음**: `/implement` - 구현
+- **시리즈**: Figma-to-App 워크플로우의 3/6
+
+---
+
+## 참고 사항
+
+- 이 스킬은 계획에 집중하며 구현은 하지 않음
+- 아키텍처 문서는 `/implement` 스킬의 청사진 역할
+- 모듈 수준 분해로 여러 에이전트의 병렬 개발 가능
+- 체크리스트는 PRD에서 코드까지 추적 가능성 보장

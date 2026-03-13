@@ -1,97 +1,97 @@
-# Skill: Deploy Setup
+# 스킬: 배포 설정
 
-**Name**: `deploy-setup`
-**Description**: Configure Docker deployment environment for fullstack application
-**Category**: Figma-to-App Workflow
-**User-invocable**: Yes
-
----
-
-## Purpose
-
-Sets up a complete Docker Compose deployment environment for the fullstack application, including Dockerfiles for frontend and backend, docker-compose.yml for orchestration, environment variable configuration, and deployment documentation.
+**이름**: `deploy-setup`
+**설명**: 풀스택 애플리케이션을 위한 Docker 배포 환경 구성
+**카테고리**: Figma-to-App 워크플로우
+**사용자 실행 가능**: 예
 
 ---
 
-## Usage
+## 목적
+
+프론트엔드와 백엔드를 위한 Dockerfile, 오케스트레이션을 위한 docker-compose.yml, 환경 변수 구성, 배포 문서를 포함한 풀스택 애플리케이션을 위한 완전한 Docker Compose 배포 환경을 설정합니다.
+
+---
+
+## 사용법
 
 ```
 /deploy-setup
 ```
 
-**Prerequisites**: Must have completed `/qa-verify` first.
+**사전 조건**: `/qa-verify`를 먼저 완료해야 합니다.
 
 ---
 
-## Pre-conditions (Entry Gate)
+## 사전 조건 (입구 게이트)
 
-Before starting:
-- [x] GATE 5 passed: QA approved
-- [x] Frontend and backend code complete and tested
-- [x] All tests passing
-- [x] No critical bugs
+시작 전:
+- [x] 게이트 5 통과: QA 승인됨
+- [x] 프론트엔드 및 백엔드 코드 완성 및 테스트됨
+- [x] 모든 테스트 통과
+- [x] Critical 버그 없음
 
 ---
 
-## Execution Flow
+## 실행 흐름
 
-### Step 1: Initialize
+### 단계 1: 초기화
 
-Display welcome message:
+환영 메시지 표시:
 
 ```
-🐳 Deployment Setup Starting
+🐳 배포 설정 시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This skill will configure Docker deployment:
-1. Create Dockerfile for frontend (Next.js)
-2. Create Dockerfile for backend (FastAPI)
-3. Create docker-compose.yml (full stack)
-4. Configure environment variables
-5. Generate deployment documentation
-6. Test deployment locally
+이 스킬은 Docker 배포를 구성합니다:
+1. 프론트엔드 (Next.js)용 Dockerfile 생성
+2. 백엔드 (FastAPI)용 Dockerfile 생성
+3. docker-compose.yml 생성 (풀 스택)
+4. 환경 변수 구성
+5. 배포 문서 생성
+6. 로컬에서 배포 테스트
 
-Estimated time: 15-20 minutes
+예상 시간: 15-20분
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### Step 2: Create Frontend Dockerfile
+### 단계 2: 프론트엔드 Dockerfile 생성
 
-Create `frontend/Dockerfile`:
+`frontend/Dockerfile` 생성:
 
 ```dockerfile
 # frontend/Dockerfile
-# Multi-stage build for Next.js
+# Next.js를 위한 멀티 스테이지 빌드
 
-# Stage 1: Dependencies
+# 스테이지 1: 의존성
 FROM node:18-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Stage 2: Builder
+# 스테이지 2: 빌더
 FROM node:18-alpine AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Build Next.js app
+# Next.js 앱 빌드
 RUN npm run build
 
-# Stage 3: Runner
+# 스테이지 3: 실행기
 FROM node:18-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV production
 
-# Create non-root user
+# 비루트 사용자 생성
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copy built app
+# 빌드된 앱 복사
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
@@ -105,24 +105,24 @@ ENV PORT 3000
 CMD ["node", "server.js"]
 ```
 
-Update `frontend/next.config.js`:
+`frontend/next.config.js` 업데이트:
 ```javascript
 module.exports = {
-  output: 'standalone', // Enable standalone output for Docker
+  output: 'standalone', // Docker를 위한 standalone 출력 활성화
 }
 ```
 
-Display:
+표시:
 ```
-✅ Frontend Dockerfile created
-   - Multi-stage build for optimal size
-   - Non-root user for security
-   - Standalone Next.js output
+✅ 프론트엔드 Dockerfile 생성됨
+   - 최적 크기를 위한 멀티 스테이지 빌드
+   - 보안을 위한 비루트 사용자
+   - Standalone Next.js 출력
 ```
 
-### Step 3: Create Backend Dockerfile
+### 단계 3: 백엔드 Dockerfile 생성
 
-Create `backend/Dockerfile`:
+`backend/Dockerfile` 생성:
 
 ```dockerfile
 # backend/Dockerfile
@@ -131,48 +131,48 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies
+# 시스템 의존성 설치
 RUN apt-get update && apt-get install -y \
     gcc \
     postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python dependencies
+# requirements.txt 복사 및 Python 의존성 설치
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
+# 애플리케이션 코드 복사
 COPY . .
 
-# Create non-root user
+# 비루트 사용자 생성
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
 
-# Expose port
+# 포트 노출
 EXPOSE 8000
 
-# Run migrations and start server
+# 마이그레이션 실행 및 서버 시작
 CMD alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Display:
+표시:
 ```
-✅ Backend Dockerfile created
-   - Python 3.11 slim base
-   - PostgreSQL client included
-   - Non-root user for security
-   - Auto-runs migrations on start
+✅ 백엔드 Dockerfile 생성됨
+   - Python 3.11 slim 베이스
+   - PostgreSQL 클라이언트 포함
+   - 보안을 위한 비루트 사용자
+   - 시작 시 마이그레이션 자동 실행
 ```
 
-### Step 4: Create docker-compose.yml
+### 단계 4: docker-compose.yml 생성
 
-Create `docker-compose.yml` at project root:
+프로젝트 루트에 `docker-compose.yml` 생성:
 
 ```yaml
 version: '3.8'
 
 services:
-  # PostgreSQL Database
+  # PostgreSQL 데이터베이스
   postgres:
     image: postgres:15-alpine
     container_name: figma-app-db
@@ -192,7 +192,7 @@ services:
     networks:
       - app-network
 
-  # Redis Cache
+  # Redis 캐시
   redis:
     image: redis:7-alpine
     container_name: figma-app-redis
@@ -208,7 +208,7 @@ services:
     networks:
       - app-network
 
-  # FastAPI Backend
+  # FastAPI 백엔드
   backend:
     build:
       context: ./backend
@@ -232,7 +232,7 @@ services:
       - app-network
     restart: unless-stopped
 
-  # Next.js Frontend
+  # Next.js 프론트엔드
   frontend:
     build:
       context: ./frontend
@@ -257,64 +257,64 @@ networks:
     driver: bridge
 ```
 
-Display:
+표시:
 ```
-✅ docker-compose.yml created
-   - 4 services: PostgreSQL, Redis, Backend, Frontend
-   - Health checks configured
-   - Networks and volumes set up
-   - Auto-restart enabled
+✅ docker-compose.yml 생성됨
+   - 4개 서비스: PostgreSQL, Redis, 백엔드, 프론트엔드
+   - 헬스 체크 구성됨
+   - 네트워크 및 볼륨 설정됨
+   - 자동 재시작 활성화됨
 ```
 
-### Step 5: Create Environment Variable Files
+### 단계 5: 환경 변수 파일 생성
 
-Create `.env.example` at project root:
+프로젝트 루트에 `.env.example` 생성:
 
 ```bash
-# .env.example - Template for environment variables
-# Copy to .env and fill in actual values
+# .env.example - 환경 변수 템플릿
+# .env로 복사 후 실제 값 입력
 
-# Database
+# 데이터베이스
 DB_USER=appuser
 DB_PASSWORD=changeme_in_production
 DB_NAME=appdb
 
-# Backend
+# 백엔드
 SECRET_KEY=generate_a_secure_random_key_here
 ALLOWED_ORIGINS=http://localhost:3000,https://yourdomain.com
 
-# Frontend
+# 프론트엔드
 NEXT_PUBLIC_API_URL=http://localhost:8000
 
-# Production settings (uncomment for production)
+# 프로덕션 설정 (프로덕션에서 주석 해제)
 # NODE_ENV=production
 # DATABASE_URL=postgresql://user:password@host:5432/db
 # REDIS_URL=redis://host:6379
 ```
 
-Create `.env` from template:
+템플릿에서 `.env` 생성:
 ```bash
 cp .env.example .env
 ```
 
-Add `.env` to `.gitignore`:
+`.gitignore`에 `.env` 추가:
 ```bash
 echo ".env" >> .gitignore
 ```
 
-Display:
+표시:
 ```
-✅ Environment configuration created
-   - .env.example template
-   - .env file created (local development)
-   - .env added to .gitignore (security)
+✅ 환경 구성 생성됨
+   - .env.example 템플릿
+   - .env 파일 생성됨 (로컬 개발)
+   - .env가 .gitignore에 추가됨 (보안)
 
-⚠️ Remember to set production values in .env before deployment!
+⚠️ 배포 전 .env에 프로덕션 값을 설정하는 것을 잊지 마세요!
 ```
 
-### Step 6: Update .dockerignore Files
+### 단계 6: .dockerignore 파일 업데이트
 
-Create `frontend/.dockerignore`:
+`frontend/.dockerignore` 생성:
 ```
 node_modules
 .next
@@ -326,7 +326,7 @@ npm-debug.log
 README.md
 ```
 
-Create `backend/.dockerignore`:
+`backend/.dockerignore` 생성:
 ```
 __pycache__
 *.pyc
@@ -339,146 +339,146 @@ venv
 .mypy_cache
 ```
 
-Display:
+표시:
 ```
-✅ .dockerignore files created
-   - Excludes unnecessary files from Docker build
-   - Reduces image size
+✅ .dockerignore 파일 생성됨
+   - Docker 빌드에서 불필요한 파일 제외
+   - 이미지 크기 최소화
 ```
 
-### Step 7: Create Deployment Documentation
+### 단계 7: 배포 문서 생성
 
-Create `docs/qa/DEPLOYMENT.md`:
+`docs/qa/DEPLOYMENT.md` 생성:
 
 ```markdown
-# Deployment Guide
+# 배포 가이드
 
-## Local Development
+## 로컬 개발
 
-### Prerequisites
-- Docker and Docker Compose installed
-- Git repository cloned
+### 사전 조건
+- Docker 및 Docker Compose 설치됨
+- Git 저장소 클론됨
 
-### Setup
+### 설정
 
-1. **Configure Environment Variables**
+1. **환경 변수 구성**
    ```bash
    cp .env.example .env
-   # Edit .env with your local settings
+   # 로컬 설정으로 .env 편집
    ```
 
-2. **Build and Start Services**
+2. **서비스 빌드 및 시작**
    ```bash
    docker compose up --build
    ```
 
-   This will start:
-   - PostgreSQL on port 5432
-   - Redis on port 6379
-   - Backend API on port 8000
-   - Frontend on port 3000
+   다음이 시작됩니다:
+   - PostgreSQL (포트 5432)
+   - Redis (포트 6379)
+   - 백엔드 API (포트 8000)
+   - 프론트엔드 (포트 3000)
 
-3. **Access Application**
-   - Frontend: http://localhost:3000
-   - Backend API: http://localhost:8000
-   - API Docs: http://localhost:8000/docs
+3. **애플리케이션 접속**
+   - 프론트엔드: http://localhost:3000
+   - 백엔드 API: http://localhost:8000
+   - API 문서: http://localhost:8000/docs
 
-### Useful Commands
+### 유용한 명령어
 
-**Start services**:
+**서비스 시작**:
 ```bash
 docker compose up
 ```
 
-**Start in background**:
+**백그라운드에서 시작**:
 ```bash
 docker compose up -d
 ```
 
-**Stop services**:
+**서비스 중지**:
 ```bash
 docker compose down
 ```
 
-**View logs**:
+**로그 보기**:
 ```bash
 docker compose logs -f
-docker compose logs -f backend  # Backend only
-docker compose logs -f frontend # Frontend only
+docker compose logs -f backend  # 백엔드만
+docker compose logs -f frontend # 프론트엔드만
 ```
 
-**Rebuild after code changes**:
+**코드 변경 후 재빌드**:
 ```bash
 docker compose up --build
 ```
 
-**Reset database**:
+**데이터베이스 초기화**:
 ```bash
-docker compose down -v  # Removes volumes
+docker compose down -v  # 볼륨 삭제
 docker compose up --build
 ```
 
-**Run backend migrations manually**:
+**백엔드 마이그레이션 수동 실행**:
 ```bash
 docker compose exec backend alembic upgrade head
 ```
 
-**Access database**:
+**데이터베이스 접속**:
 ```bash
 docker compose exec postgres psql -U appuser -d appdb
 ```
 
-## Production Deployment
+## 프로덕션 배포
 
-### Prerequisites
-- Docker and Docker Compose on production server
-- Domain name configured
-- SSL/TLS certificates (Let's Encrypt recommended)
+### 사전 조건
+- 프로덕션 서버에 Docker 및 Docker Compose
+- 도메인 이름 구성됨
+- SSL/TLS 인증서 (Let's Encrypt 권장)
 
-### Setup
+### 설정
 
-1. **Clone Repository**
+1. **저장소 클론**
    ```bash
    git clone <repository-url>
    cd <repository>
    ```
 
-2. **Configure Production Environment**
+2. **프로덕션 환경 구성**
    ```bash
    cp .env.example .env
    nano .env
    ```
 
-   Update the following:
-   - `DB_PASSWORD`: Strong random password
-   - `SECRET_KEY`: Generate with `openssl rand -hex 32`
-   - `ALLOWED_ORIGINS`: Your production domain
-   - `NEXT_PUBLIC_API_URL`: Your production API URL
+   다음을 업데이트:
+   - `DB_PASSWORD`: 강력한 랜덤 비밀번호
+   - `SECRET_KEY`: `openssl rand -hex 32`로 생성
+   - `ALLOWED_ORIGINS`: 프로덕션 도메인
+   - `NEXT_PUBLIC_API_URL`: 프로덕션 API URL
 
-3. **Build and Start**
+3. **빌드 및 시작**
    ```bash
    docker compose -f docker-compose.yml up -d --build
    ```
 
-4. **Verify Services**
+4. **서비스 확인**
    ```bash
    docker compose ps
    docker compose logs
    ```
 
-   All services should show "healthy" status.
+   모든 서비스가 "healthy" 상태를 표시해야 합니다.
 
-5. **Test Application**
-   - Visit your domain
-   - Test login flow
-   - Verify API connectivity
+5. **애플리케이션 테스트**
+   - 도메인 방문
+   - 로그인 흐름 테스트
+   - API 연결 확인
 
-### SSL/TLS Setup (Recommended)
+### SSL/TLS 설정 (권장)
 
-Use a reverse proxy (nginx or Traefik) with Let's Encrypt:
+Let's Encrypt를 사용하는 역방향 프록시 (nginx 또는 Traefik):
 
 ```yaml
-# docker-compose.prod.yml (example with nginx)
+# docker-compose.prod.yml (nginx 예시)
 services:
   nginx:
     image: nginx:alpine
@@ -493,440 +493,440 @@ services:
       - backend
 ```
 
-### Health Checks
+### 헬스 체크
 
-**Backend health endpoint**:
+**백엔드 헬스 엔드포인트**:
 ```bash
 curl http://localhost:8000/health
 ```
 
-Expected: `{"status": "healthy"}`
+예상 응답: `{"status": "healthy"}`
 
-**Frontend health check**:
+**프론트엔드 헬스 체크**:
 ```bash
 curl -I http://localhost:3000
 ```
 
-Expected: HTTP 200
+예상 응답: HTTP 200
 
-### Monitoring
+### 모니터링
 
-**Check service status**:
+**서비스 상태 확인**:
 ```bash
 docker compose ps
 ```
 
-**Resource usage**:
+**리소스 사용량**:
 ```bash
 docker stats
 ```
 
-**Logs**:
+**로그**:
 ```bash
 docker compose logs -f --tail=100
 ```
 
-### Backup
+### 백업
 
-**Database backup**:
+**데이터베이스 백업**:
 ```bash
 docker compose exec postgres pg_dump -U appuser appdb > backup.sql
 ```
 
-**Restore database**:
+**데이터베이스 복원**:
 ```bash
 cat backup.sql | docker compose exec -T postgres psql -U appuser appdb
 ```
 
-### Updates
+### 업데이트
 
-1. Pull latest code:
+1. 최신 코드 가져오기:
    ```bash
    git pull origin main
    ```
 
-2. Rebuild and restart:
+2. 재빌드 및 재시작:
    ```bash
    docker compose up -d --build
    ```
 
-3. Run migrations:
+3. 마이그레이션 실행:
    ```bash
    docker compose exec backend alembic upgrade head
    ```
 
-### Troubleshooting
+### 문제 해결
 
-**Services won't start**:
-- Check logs: `docker compose logs`
-- Check environment variables in `.env`
-- Ensure ports 3000, 8000, 5432, 6379 are not in use
+**서비스가 시작되지 않는 경우**:
+- 로그 확인: `docker compose logs`
+- `.env`의 환경 변수 확인
+- 포트 3000, 8000, 5432, 6379가 사용 중이지 않은지 확인
 
-**Database connection errors**:
-- Verify PostgreSQL is healthy: `docker compose ps`
-- Check DATABASE_URL in backend environment
-- Ensure migrations ran: `docker compose exec backend alembic current`
+**데이터베이스 연결 오류**:
+- PostgreSQL이 정상인지 확인: `docker compose ps`
+- 백엔드 환경에서 DATABASE_URL 확인
+- 마이그레이션 실행 확인: `docker compose exec backend alembic current`
 
-**Frontend can't reach backend**:
-- Verify NEXT_PUBLIC_API_URL in frontend environment
-- Check ALLOWED_ORIGINS in backend includes frontend URL
-- Test backend directly: `curl http://localhost:8000/health`
+**프론트엔드가 백엔드에 도달할 수 없는 경우**:
+- 프론트엔드 환경에서 NEXT_PUBLIC_API_URL 확인
+- 백엔드의 ALLOWED_ORIGINS에 프론트엔드 URL이 포함되어 있는지 확인
+- 백엔드 직접 테스트: `curl http://localhost:8000/health`
 
-**Build failures**:
-- Clear Docker cache: `docker system prune -a`
-- Check .dockerignore files
-- Verify Dockerfile syntax
+**빌드 실패**:
+- Docker 캐시 초기화: `docker system prune -a`
+- .dockerignore 파일 확인
+- Dockerfile 문법 확인
 
-## Security Checklist
+## 보안 체크리스트
 
-Before production deployment:
-- [ ] Change all default passwords
-- [ ] Generate secure SECRET_KEY
-- [ ] Enable HTTPS (SSL/TLS)
-- [ ] Set ALLOWED_ORIGINS to production domain only
-- [ ] Review and restrict exposed ports
-- [ ] Enable Docker container logging
-- [ ] Set up automated backups
-- [ ] Configure firewall rules
-- [ ] Use secrets management (not .env) for production
+프로덕션 배포 전:
+- [ ] 모든 기본 비밀번호 변경
+- [ ] 보안 SECRET_KEY 생성
+- [ ] HTTPS (SSL/TLS) 활성화
+- [ ] ALLOWED_ORIGINS를 프로덕션 도메인으로만 설정
+- [ ] 노출된 포트 검토 및 제한
+- [ ] Docker 컨테이너 로깅 활성화
+- [ ] 자동 백업 설정
+- [ ] 방화벽 규칙 구성
+- [ ] 프로덕션에서 비밀 관리 사용 (.env 대신)
 
-## Performance Optimization
+## 성능 최적화
 
-- Use Docker multi-stage builds (already configured)
-- Enable Redis caching for API responses
-- Configure PostgreSQL connection pooling
-- Use CDN for static assets
-- Enable gzip compression in nginx
-- Monitor with Prometheus + Grafana (optional)
+- Docker 멀티 스테이지 빌드 사용 (이미 구성됨)
+- API 응답에 Redis 캐싱 활성화
+- PostgreSQL 연결 풀링 구성
+- 정적 자산에 CDN 사용
+- nginx에서 gzip 압축 활성화
+- Prometheus + Grafana로 모니터링 (선택 사항)
 
 ---
 
-**For issues or questions, refer to the main documentation or contact the development team.**
+**문제나 질문이 있는 경우 기본 문서를 참조하거나 개발 팀에 문의하세요.**
 ```
 
-Display:
+표시:
 ```
-✅ DEPLOYMENT.md created
-   - Local development guide
-   - Production deployment guide
-   - Troubleshooting section
-   - Security checklist
-```
-
-### Step 8: Test Local Deployment
-
-Test the deployment setup locally:
-
-```
-🧪 Testing local deployment...
+✅ DEPLOYMENT.md 생성됨
+   - 로컬 개발 가이드
+   - 프로덕션 배포 가이드
+   - 문제 해결 섹션
+   - 보안 체크리스트
 ```
 
-**Steps**:
-1. Build containers:
+### 단계 8: 로컬 배포 테스트
+
+로컬에서 배포 설정 테스트:
+
+```
+🧪 로컬 배포 테스트 중...
+```
+
+**단계**:
+1. 컨테이너 빌드:
    ```bash
    docker compose build
    ```
 
-2. Start services:
+2. 서비스 시작:
    ```bash
    docker compose up -d
    ```
 
-3. Wait for health checks:
+3. 헬스 체크 대기:
    ```bash
    docker compose ps
    ```
 
-4. Verify services:
+4. 서비스 확인:
    ```bash
-   # Backend health
+   # 백엔드 헬스
    curl http://localhost:8000/health
 
-   # Frontend loads
+   # 프론트엔드 로드
    curl -I http://localhost:3000
 
-   # Database accessible
+   # 데이터베이스 접근 가능
    docker compose exec postgres pg_isready -U appuser
    ```
 
-5. Run smoke test:
-   - Open browser to http://localhost:3000
-   - Verify homepage loads
-   - Test login flow
-   - Verify API calls work
+5. 스모크 테스트:
+   - 브라우저에서 http://localhost:3000 열기
+   - 홈페이지 로드 확인
+   - 로그인 흐름 테스트
+   - API 호출 작동 확인
 
-Display results:
+결과 표시:
 ```
-📊 Deployment Test Results
+📊 배포 테스트 결과
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-✅ Build:
-   - Frontend image built successfully
-   - Backend image built successfully
+✅ 빌드:
+   - 프론트엔드 이미지 빌드 성공
+   - 백엔드 이미지 빌드 성공
 
-✅ Services:
-   - PostgreSQL: Running (healthy)
-   - Redis: Running (healthy)
-   - Backend: Running (healthy)
-   - Frontend: Running
+✅ 서비스:
+   - PostgreSQL: 실행 중 (정상)
+   - Redis: 실행 중 (정상)
+   - 백엔드: 실행 중 (정상)
+   - 프론트엔드: 실행 중
 
-✅ Connectivity:
-   - Backend health: OK (200)
-   - Frontend: OK (200)
-   - Database: OK (accepting connections)
-   - Frontend → Backend API: OK
+✅ 연결성:
+   - 백엔드 헬스: 정상 (200)
+   - 프론트엔드: 정상 (200)
+   - 데이터베이스: 정상 (연결 수락)
+   - 프론트엔드 → 백엔드 API: 정상
 
-✅ Smoke Test:
-   - Homepage loads
-   - Login flow works
-   - API calls succeed
+✅ 스모크 테스트:
+   - 홈페이지 로드됨
+   - 로그인 흐름 작동
+   - API 호출 성공
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Deployment setup is working correctly!
+배포 설정이 올바르게 작동합니다!
 ```
 
-If issues found:
+문제 발견 시:
 ```
-❌ Deployment Test Failed
+❌ 배포 테스트 실패
 
-Issue: Backend cannot connect to database
-Error: psycopg2.OperationalError: could not connect to server
+문제: 백엔드가 데이터베이스에 연결할 수 없음
+오류: psycopg2.OperationalError: 서버에 연결할 수 없음
 
-Diagnosis: DATABASE_URL incorrect in docker-compose.yml
+진단: docker-compose.yml의 DATABASE_URL이 잘못됨
 
-Fix: Updating environment variable...
+수정: 환경 변수 업데이트 중...
 
-Re-testing...
+재테스트 중...
 
-✅ Fixed. All services now healthy.
+✅ 수정됨. 모든 서비스 이제 정상.
 ```
 
-### Step 9: Validation (GATE 6)
+### 단계 9: 검증 (게이트 6)
 
-Run final deployment readiness checklist:
+최종 배포 준비 체크리스트 실행:
 
 ```markdown
-## GATE 6: Deployment Ready Checklist
+## 게이트 6: 배포 준비 체크리스트
 
-### Docker Configuration
-- [x] frontend/Dockerfile created
-- [x] backend/Dockerfile created
-- [x] docker-compose.yml created
-- [x] Multi-stage builds used (optimized images)
-- [x] Health checks configured
-- [x] Non-root users in containers (security)
+### Docker 구성
+- [x] frontend/Dockerfile 생성됨
+- [x] backend/Dockerfile 생성됨
+- [x] docker-compose.yml 생성됨
+- [x] 멀티 스테이지 빌드 사용됨 (최적화된 이미지)
+- [x] 헬스 체크 구성됨
+- [x] 컨테이너에 비루트 사용자 (보안)
 
-### Environment Configuration
-- [x] .env.example created
-- [x] .env created (local development)
-- [x] .env in .gitignore (security)
-- [x] All required variables documented
+### 환경 구성
+- [x] .env.example 생성됨
+- [x] .env 생성됨 (로컬 개발)
+- [x] .env가 .gitignore에 있음 (보안)
+- [x] 모든 필수 변수 문서화됨
 
-### Docker Ignore Files
-- [x] frontend/.dockerignore created
-- [x] backend/.dockerignore created
+### Docker Ignore 파일
+- [x] frontend/.dockerignore 생성됨
+- [x] backend/.dockerignore 생성됨
 
-### Documentation
-- [x] docs/qa/DEPLOYMENT.md created
-- [x] Local development guide included
-- [x] Production deployment guide included
-- [x] Troubleshooting section included
-- [x] Security checklist included
+### 문서화
+- [x] docs/qa/DEPLOYMENT.md 생성됨
+- [x] 로컬 개발 가이드 포함됨
+- [x] 프로덕션 배포 가이드 포함됨
+- [x] 문제 해결 섹션 포함됨
+- [x] 보안 체크리스트 포함됨
 
-### Testing
-- [x] docker compose up --build succeeds
-- [x] All containers running:
-  - [x] postgres (healthy)
-  - [x] redis (healthy)
-  - [x] backend (healthy)
-  - [x] frontend (running)
-- [x] Frontend accessible (port 3000)
-- [x] Backend accessible (port 8000)
-- [x] Backend → Database connection works
-- [x] Frontend → Backend API calls work
-- [x] Smoke test passes (login flow)
+### 테스트
+- [x] docker compose up --build 성공
+- [x] 모든 컨테이너 실행 중:
+  - [x] postgres (정상)
+  - [x] redis (정상)
+  - [x] backend (정상)
+  - [x] frontend (실행 중)
+- [x] 프론트엔드 접근 가능 (포트 3000)
+- [x] 백엔드 접근 가능 (포트 8000)
+- [x] 백엔드 → 데이터베이스 연결 작동
+- [x] 프론트엔드 → 백엔드 API 호출 작동
+- [x] 스모크 테스트 통과 (로그인 흐름)
 
-### Production Readiness
-- [x] Environment variable template provided
-- [x] Security warnings documented
-- [x] Backup instructions provided
-- [x] Update procedure documented
+### 프로덕션 준비
+- [x] 환경 변수 템플릿 제공됨
+- [x] 보안 경고 문서화됨
+- [x] 백업 지침 제공됨
+- [x] 업데이트 절차 문서화됨
 ```
 
-### Step 10: Cleanup Test Environment
+### 단계 10: 테스트 환경 정리
 
-Stop the test containers:
+테스트 컨테이너 중지:
 ```bash
 docker compose down
 ```
 
-Display:
+표시:
 ```
-🧹 Cleaning up test environment...
-   - Containers stopped
-   - Network removed
-   - Volumes preserved (for next run)
+🧹 테스트 환경 정리 중...
+   - 컨테이너 중지됨
+   - 네트워크 제거됨
+   - 볼륨 보존됨 (다음 실행을 위해)
 
-✅ Test environment cleaned
+✅ 테스트 환경 정리됨
 ```
 
-### Step 11: Final Summary
+### 단계 11: 최종 요약
 
-Present completion summary:
+완료 요약 제시:
 
 ```
-🎉 Deployment Setup Complete!
+🎉 배포 설정 완료!
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📦 Generated Files:
+📦 생성된 파일:
    ✓ frontend/Dockerfile
    ✓ backend/Dockerfile
    ✓ docker-compose.yml
    ✓ .env.example
-   ✓ .env (local)
+   ✓ .env (로컬)
    ✓ frontend/.dockerignore
    ✓ backend/.dockerignore
    ✓ docs/qa/DEPLOYMENT.md
 
-✅ Deployment Tested Locally:
-   - All services start successfully
-   - Health checks passing
-   - Frontend ↔ Backend integration working
-   - Smoke test passed
+✅ 로컬에서 배포 테스트됨:
+   - 모든 서비스 성공적으로 시작됨
+   - 헬스 체크 통과
+   - 프론트엔드 ↔ 백엔드 통합 작동
+   - 스모크 테스트 통과
 
-📋 Next Steps:
+📋 다음 단계:
 
-   For local development:
+   로컬 개발:
    1. docker compose up
-   2. Visit http://localhost:3000
+   2. http://localhost:3000 방문
 
-   For production deployment:
-   1. Review docs/qa/DEPLOYMENT.md
-   2. Configure production .env file
-   3. Set up SSL/TLS (nginx + Let's Encrypt)
-   4. Deploy with: docker compose up -d --build
-   5. Monitor logs: docker compose logs -f
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🏁 FIGMA-TO-APP WORKFLOW COMPLETE!
-
-You now have a fully functional fullstack application:
-✓ Figma design analyzed
-✓ PRD documented
-✓ DDD architecture designed
-✓ Frontend + Backend implemented
-✓ All tests passing
-✓ QA verified
-✓ Deployment configured
-
-Your application is ready for deployment! 🚀
+   프로덕션 배포:
+   1. docs/qa/DEPLOYMENT.md 검토
+   2. 프로덕션 .env 파일 구성
+   3. SSL/TLS 설정 (nginx + Let's Encrypt)
+   4. 다음으로 배포: docker compose up -d --build
+   5. 로그 모니터링: docker compose logs -f
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏁 FIGMA-TO-APP 워크플로우 완료!
+
+이제 완전한 풀스택 애플리케이션이 준비되었습니다:
+✓ Figma 디자인 분석됨
+✓ PRD 문서화됨
+✓ DDD 아키텍처 설계됨
+✓ 프론트엔드 + 백엔드 구현됨
+✓ 모든 테스트 통과
+✓ QA 검증됨
+✓ 배포 구성됨
+
+애플리케이션이 배포 준비되었습니다! 🚀
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ---
 
-## Exit Criteria (GATE 6: Deployment Ready)
+## 종료 기준 (게이트 6: 배포 준비)
 
-This skill is complete when:
-- [x] `frontend/Dockerfile` created
-- [x] `backend/Dockerfile` created
-- [x] `docker-compose.yml` created
-- [x] `.env.example` created
-- [x] `.dockerignore` files created
-- [x] `docs/qa/DEPLOYMENT.md` created
-- [x] `docker compose up --build` succeeds
-- [x] All containers running and healthy:
-  - [x] PostgreSQL container
-  - [x] Redis container
-  - [x] Backend container
-  - [x] Frontend container
-- [x] Frontend accessible (http://localhost:3000)
-- [x] Backend accessible (http://localhost:8000)
-- [x] Frontend → Backend API communication working
-- [x] Smoke test passed (login flow works)
-- [x] Environment variables documented
-- [x] Production deployment guide provided
-
----
-
-## Agents Used
-
-- **backend-implementer** (custom): Docker configuration expertise
-- **Writer** (standard): Documentation writing
+이 스킬은 다음 조건 충족 시 완료:
+- [x] `frontend/Dockerfile` 생성됨
+- [x] `backend/Dockerfile` 생성됨
+- [x] `docker-compose.yml` 생성됨
+- [x] `.env.example` 생성됨
+- [x] `.dockerignore` 파일 생성됨
+- [x] `docs/qa/DEPLOYMENT.md` 생성됨
+- [x] `docker compose up --build` 성공
+- [x] 모든 컨테이너 실행 중 및 정상:
+  - [x] PostgreSQL 컨테이너
+  - [x] Redis 컨테이너
+  - [x] 백엔드 컨테이너
+  - [x] 프론트엔드 컨테이너
+- [x] 프론트엔드 접근 가능 (http://localhost:3000)
+- [x] 백엔드 접근 가능 (http://localhost:8000)
+- [x] 프론트엔드 → 백엔드 API 통신 작동
+- [x] 스모크 테스트 통과 (로그인 흐름 작동)
+- [x] 환경 변수 문서화됨
+- [x] 프로덕션 배포 가이드 제공됨
 
 ---
 
-## Error Handling
+## 사용되는 에이전트
 
-### Docker Build Failure
+- **backend-implementer** (커스텀): Docker 구성 전문 지식
+- **Writer** (표준): 문서 작성
+
+---
+
+## 오류 처리
+
+### Docker 빌드 실패
 ```
-❌ Error: Frontend Docker build failed
+❌ 오류: 프론트엔드 Docker 빌드 실패
 
-Error: Cannot find module 'next'
+오류: 'next' 모듈을 찾을 수 없음
 
-Diagnosis: Dependencies not copied correctly
+진단: 의존성이 올바르게 복사되지 않음
 
-Fix: Updating Dockerfile COPY instruction...
+수정: Dockerfile COPY 명령 업데이트 중...
 
-Re-building...
+재빌드 중...
 
-✅ Build successful
-```
-
-### Container Health Check Failure
-```
-❌ Error: PostgreSQL container unhealthy
-
-Health check failing: pg_isready returns error
-
-Diagnosis: Database initialization still in progress
-
-Action: Waiting for initialization...
-
-✅ PostgreSQL now healthy
+✅ 빌드 성공
 ```
 
-### Network Issues
+### 컨테이너 헬스 체크 실패
 ```
-❌ Error: Frontend cannot reach backend
+❌ 오류: PostgreSQL 컨테이너 비정상
 
-Error: fetch failed - Network error
+헬스 체크 실패: pg_isready가 오류 반환
 
-Diagnosis: NEXT_PUBLIC_API_URL not set correctly
+진단: 데이터베이스 초기화가 아직 진행 중
 
-Fix: Updating docker-compose.yml environment...
+조치: 초기화 대기 중...
 
-✅ Communication working
+✅ PostgreSQL 이제 정상
+```
+
+### 네트워크 문제
+```
+❌ 오류: 프론트엔드가 백엔드에 도달할 수 없음
+
+오류: fetch 실패 - 네트워크 오류
+
+진단: NEXT_PUBLIC_API_URL이 올바르게 설정되지 않음
+
+수정: docker-compose.yml 환경 업데이트 중...
+
+✅ 통신 작동
 ```
 
 ---
 
-## Tips for Users
+## 사용자를 위한 팁
 
-1. **Test Locally First**: Always test deployment locally before production
-2. **Security**: Change all default passwords before production deployment
-3. **Backups**: Set up automated database backups for production
-4. **Monitoring**: Use Docker logs to monitor application health
-5. **Updates**: Follow the update procedure in DEPLOYMENT.md for zero-downtime updates
-
----
-
-## Related Skills
-
-- **Previous**: `/qa-verify` - QA verification (must complete first)
-- **Next**: None (final step in workflow)
-- **Series**: Part 6 of 6 in Figma-to-App workflow
+1. **로컬에서 먼저 테스트**: 프로덕션 전에 항상 로컬에서 배포 테스트
+2. **보안**: 프로덕션 배포 전 모든 기본 비밀번호 변경
+3. **백업**: 프로덕션을 위한 자동 데이터베이스 백업 설정
+4. **모니터링**: Docker 로그를 사용하여 애플리케이션 상태 모니터링
+5. **업데이트**: 제로 다운타임 업데이트를 위해 DEPLOYMENT.md의 업데이트 절차 준수
 
 ---
 
-## Notes
+## 관련 스킬
 
-- Docker Compose is ideal for development and small-scale production
-- For large-scale production, consider Kubernetes orchestration
-- SSL/TLS setup is recommended but not included (many variations)
-- Database migrations run automatically on backend container start
-- Volumes persist data between container restarts
-- Health checks ensure services are ready before dependent services start
+- **이전**: `/qa-verify` - QA 검증 (먼저 완료 필요)
+- **다음**: 없음 (워크플로우의 마지막 단계)
+- **시리즈**: Figma-to-App 워크플로우의 6/6
+
+---
+
+## 참고 사항
+
+- Docker Compose는 개발 및 소규모 프로덕션에 이상적
+- 대규모 프로덕션은 Kubernetes 오케스트레이션 고려
+- SSL/TLS 설정은 권장되지만 포함되지 않음 (다양한 변형)
+- 데이터베이스 마이그레이션은 백엔드 컨테이너 시작 시 자동 실행
+- 볼륨은 컨테이너 재시작 간에 데이터 유지
+- 헬스 체크는 의존하는 서비스가 시작되기 전에 서비스가 준비되었는지 확인

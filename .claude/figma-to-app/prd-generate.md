@@ -1,447 +1,446 @@
-# Skill: PRD Generate
+# 스킬: PRD 생성
 
-**Name**: `prd-generate`
-**Description**: Generate comprehensive PRD from Figma analysis through domain expert interview
-**Category**: Figma-to-App Workflow
-**User-invocable**: Yes
-
----
-
-## Purpose
-
-Generates a comprehensive Product Requirements Document (PRD) and user scenarios by reverse-engineering requirements from Figma designs and conducting a structured domain knowledge interview with the user.
+**이름**: `prd-generate`
+**설명**: Figma 분석과 도메인 전문가 인터뷰를 통해 포괄적인 PRD 생성
+**카테고리**: Figma-to-App 워크플로우
+**사용자 실행 가능**: 예
 
 ---
 
-## Usage
+## 목적
+
+Figma 디자인에서 요구 사항을 역공학하고 사용자와 구조화된 도메인 지식 인터뷰를 진행하여 포괄적인 제품 요구 사항 문서(PRD)와 사용자 시나리오를 생성합니다.
+
+---
+
+## 사용법
 
 ```
 /prd-generate
 ```
 
-**Prerequisites**: Must have completed `/figma-import` first.
+**전제 조건**: 먼저 `/figma-import`를 완료해야 합니다.
 
 ---
 
-## Pre-conditions (Entry Gate)
+## 사전 조건 (입구 게이트)
 
-Before starting:
-- [x] GATE 1 passed: Figma analysis complete
-- [x] `docs/design/COMPONENT_MAPPING.md` exists
-- [x] `docs/design/DESIGN_SYSTEM.md` exists
-- [ ] User is available for domain expert interview (10-20 minutes)
+시작 전:
+- [x] 게이트 1 통과: Figma 분석 완료
+- [x] `docs/design/COMPONENT_MAPPING.md` 존재
+- [x] `docs/design/DESIGN_SYSTEM.md` 존재
+- [ ] 사용자가 도메인 전문가 인터뷰에 참여 가능 (10-20분)
 
 ---
 
-## Execution Flow
+## 실행 흐름
 
-### Step 1: Initialize
+### 단계 1: 초기화
 
-Display welcome message:
+환영 메시지 표시:
 
 ```
-📝 PRD Generation Starting
+📝 PRD 생성 시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This skill will:
-1. Analyze Figma components to extract initial requirements
-2. Conduct domain expert interview with you
-3. Generate comprehensive PRD
-4. Generate user scenarios (happy path + edge cases)
-5. Validate with Architect agent for technical feasibility
+이 스킬은 다음을 수행합니다:
+1. Figma 컴포넌트 분석으로 초기 요구 사항 추출
+2. 당신과 도메인 전문가 인터뷰 진행
+3. 포괄적인 PRD 생성
+4. 사용자 시나리오 생성 (행복 경로 + 엣지 케이스)
+5. 기술적 타당성을 위한 아키텍트 에이전트와 검증
 
-This process requires your active participation.
-Estimated time: 15-30 minutes
+이 과정은 당신의 적극적인 참여가 필요합니다.
+예상 시간: 15-30분
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-### Step 2: Create Directory Structure
+### 단계 2: 디렉토리 구조 생성
 
 ```bash
 mkdir -p docs/requirements
 ```
 
-### Step 3: Initial Requirements Extraction
+### 단계 3: 초기 요구 사항 추출
 
-Launch `prd-specialist` agent for initial analysis:
+초기 분석을 위해 `prd-specialist` 에이전트 실행:
 
-**Task for Agent**:
+**에이전트 작업**:
 ```
-Read the Figma component mapping from docs/design/COMPONENT_MAPPING.md and generate an initial PRD draft.
+docs/design/COMPONENT_MAPPING.md에서 Figma 컴포넌트 매핑을 읽고 초기 PRD 초안을 생성하세요.
 
-Instructions:
-1. Read docs/design/COMPONENT_MAPPING.md to understand UI structure
-2. Infer functional requirements from Figma components:
-   - Every button/link → an action requirement
-   - Every form → data collection requirement
-   - Every table/list → data display requirement
-   - Every page → a user flow requirement
-3. Create initial PRD draft structure in docs/requirements/PRD.md with:
-   - Overview section (to be filled with user input)
-   - Functional requirements (FR-XXX format) for each inferred feature
-   - Placeholder non-functional requirements
-   - High-level data model
-4. Identify knowledge gaps and prepare questions for domain expert interview
-5. Output: Initial PRD draft + list of questions
+지침:
+1. docs/design/COMPONENT_MAPPING.md를 읽어 UI 구조 이해
+2. Figma 컴포넌트에서 기능 요구 사항 추론:
+   - 모든 버튼/링크 → 작업 요구 사항
+   - 모든 폼 → 데이터 수집 요구 사항
+   - 모든 테이블/목록 → 데이터 표시 요구 사항
+   - 모든 페이지 → 사용자 흐름 요구 사항
+3. docs/requirements/PRD.md에 초기 PRD 초안 구조 생성:
+   - 개요 섹션 (사용자 입력으로 채워질 예정)
+   - 각 추론된 기능에 대한 기능 요구 사항 (FR-XXX 형식)
+   - 플레이스홀더 비기능 요구 사항
+   - 고수준 데이터 모델
+4. 지식 격차 식별 및 도메인 전문가 인터뷰 질문 준비
+5. 출력: 초기 PRD 초안 + 질문 목록
 
-Do NOT finalize the PRD yet - this is just the initial analysis.
-```
-
-Display progress:
-```
-⏳ Analyzing Figma components for requirements...
-   - Extracting features from UI components
-   - Preparing domain expert questions
+아직 PRD를 최종화하지 마세요 - 이것은 초기 분석일 뿐입니다.
 ```
 
-### Step 4: Domain Expert Interview
-
-Once initial analysis is complete, begin interactive interview with user.
-
-**Display interview intro**:
+진행 상황 표시:
 ```
-🎤 Domain Expert Interview
+⏳ Figma 컴포넌트에서 요구 사항 분석 중...
+   - UI 컴포넌트에서 기능 추출
+   - 도메인 전문가 질문 준비
+```
+
+### 단계 4: 도메인 전문가 인터뷰
+
+초기 분석이 완료되면 사용자와 인터랙티브 인터뷰 시작.
+
+**인터뷰 소개 표시**:
+```
+🎤 도메인 전문가 인터뷰
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-I've analyzed your Figma design and identified several features.
-Now I need to understand the business logic behind them.
+Figma 디자인을 분석하여 여러 기능을 식별했습니다.
+이제 그 배후의 비즈니스 로직을 이해해야 합니다.
 
-I'll ask you targeted questions about:
-- Business rules and validation
-- Data relationships and sources
-- Error handling and edge cases
-- Security and permissions
-- Performance expectations
+다음에 대해 타겟 질문을 드리겠습니다:
+- 비즈니스 규칙 및 유효성 검사
+- 데이터 관계 및 소스
+- 오류 처리 및 엣지 케이스
+- 보안 및 권한
+- 성능 기대치
 
-Please answer as specifically as possible. If you're unsure, we can
-discuss options.
+가능한 한 구체적으로 답해 주세요. 확실하지 않으면
+옵션에 대해 논의할 수 있습니다.
 
-Let's begin!
+시작하겠습니다!
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-**Interview process**:
+**인터뷰 프로세스**:
 
-Use the `prd-specialist` agent in interactive mode to conduct the interview. The agent will ask questions based on its expertise (refer to prd-specialist.md for question categories):
+인터랙티브 모드로 `prd-specialist` 에이전트를 사용하여 인터뷰 진행. 에이전트는 전문 지식에 기반한 질문을 합니다:
 
-Example question flow:
-1. **Business Logic Questions**
-   - "I see a 'Create Post' button. What should happen when a user clicks it?"
-   - "What validations are needed for the post title and content?"
-   - "Can users edit posts after publishing? If so, what are the rules?"
+예시 질문 흐름:
+1. **비즈니스 로직 질문**
+   - "'게시물 생성' 버튼이 있습니다. 사용자가 클릭하면 어떻게 되어야 하나요?"
+   - "게시물 제목과 내용에 어떤 유효성 검사가 필요한가요?"
+   - "사용자가 게시 후 게시물을 편집할 수 있나요? 그렇다면 규칙은 무엇인가요?"
 
-2. **Data Questions**
-   - "Where does the post data come from? User input only, or also from external sources?"
-   - "Should posts have categories or tags?"
-   - "What are the constraints? (Max title length, content length, etc.)"
+2. **데이터 질문**
+   - "게시물 데이터는 어디서 오나요? 사용자 입력만인가요, 아니면 외부 소스에서도 오나요?"
+   - "게시물에 카테고리나 태그가 있어야 하나요?"
+   - "제약 조건은 무엇인가요? (최대 제목 길이, 내용 길이 등)"
 
-3. **Edge Case Questions**
-   - "What happens if a user tries to create a post without a title?"
-   - "What if two users edit the same post simultaneously?"
-   - "What if the backend is unreachable when submitting?"
+3. **엣지 케이스 질문**
+   - "사용자가 제목 없이 게시물을 작성하려고 하면 어떻게 되나요?"
+   - "두 사용자가 동시에 같은 게시물을 편집하면 어떻게 되나요?"
+   - "제출 중 백엔드에 연결할 수 없으면 어떻게 되나요?"
 
-4. **Performance Questions**
-   - "How many posts do you expect users to have?"
-   - "Should posts be paginated or load all at once?"
-   - "Do you need search or filtering?"
+4. **성능 질문**
+   - "사용자가 얼마나 많은 게시물을 가질 것으로 예상하나요?"
+   - "게시물은 페이지네이션이 있어야 하나요, 무한 스크롤, 아니면 모두 로드해야 하나요?"
+   - "검색이나 필터링이 필요한가요?"
 
-5. **Security Questions**
-   - "Who can create posts? Only authenticated users?"
-   - "Can users delete other users' posts, or only their own?"
-   - "Are there different user roles? (admin, moderator, user)"
+5. **보안 질문**
+   - "게시물을 누가 작성할 수 있나요? 인증된 사용자만?"
+   - "사용자가 다른 사용자의 게시물을 삭제할 수 있나요, 아니면 본인 것만?"
+   - "다른 사용자 역할이 있나요? (관리자, 중재자, 사용자)"
 
-**Conduct interview**:
-- Ask questions one at a time or in logical groups
-- Listen to user answers
-- Ask follow-up questions for clarity
-- Document answers in PRD
+**인터뷰 진행**:
+- 질문을 하나씩 또는 논리적 그룹으로 질문
+- 사용자 답변 듣기
+- 명확성을 위한 후속 질문
+- PRD에 답변 문서화
 
-### Step 5: Synthesize PRD
+### 단계 5: PRD 합성
 
-After interview, task the `prd-specialist` agent to finalize the PRD:
+인터뷰 후 `prd-specialist` 에이전트에게 PRD 최종화 작업 지시:
 
-**Task for Agent**:
+**에이전트 작업**:
 ```
-Based on the domain expert interview answers, finalize the PRD and user scenarios.
+도메인 전문가 인터뷰 답변을 기반으로 PRD와 사용자 시나리오를 최종화하세요.
 
-Instructions:
-1. Incorporate all user answers into docs/requirements/PRD.md
-2. Write comprehensive functional requirements (FR-XXX format) with:
-   - User stories
-   - Acceptance criteria
-   - Business rules
-   - Data requirements
-   - Error handling
-3. Add non-functional requirements (performance, security, scalability)
-4. Complete data model section
-5. Create docs/requirements/USER_SCENARIOS.md with:
-   - All happy path scenarios
-   - Alternative flows (edge cases)
-   - Error flows
-6. Ensure every Figma component has corresponding requirements
-7. Ensure no ambiguities remain
+지침:
+1. 모든 사용자 답변을 docs/requirements/PRD.md에 통합
+2. 다음을 포함한 포괄적인 기능 요구 사항 작성 (FR-XXX 형식):
+   - 사용자 스토리
+   - 수락 기준
+   - 비즈니스 규칙
+   - 데이터 요구 사항
+   - 오류 처리
+3. 비기능 요구 사항 추가 (성능, 보안, 확장성)
+4. 데이터 모델 섹션 완성
+5. docs/requirements/USER_SCENARIOS.md 생성:
+   - 모든 행복 경로 시나리오
+   - 대안 흐름 (엣지 케이스)
+   - 오류 흐름
+6. 모든 Figma 컴포넌트에 해당하는 요구 사항 존재 확인
+7. 모호한 사항이 남아 있지 않도록 확인
 
-Refer to your built-in PRD structure template.
+내장된 PRD 구조 템플릿 참조.
 
-Output files:
-- docs/requirements/PRD.md (complete)
-- docs/requirements/USER_SCENARIOS.md (complete)
-```
-
-Display progress:
-```
-⏳ Finalizing PRD...
-   - Writing functional requirements
-   - Creating user scenarios
-   - Documenting business rules
+출력 파일:
+- docs/requirements/PRD.md (완성)
+- docs/requirements/USER_SCENARIOS.md (완성)
 ```
 
-### Step 6: Architect Validation (GATE 2 Part 1)
-
-Invoke the standard `Architect` agent for technical feasibility review:
-
-**Task for Agent**:
+진행 상황 표시:
 ```
-Review the PRD at docs/requirements/PRD.md for technical feasibility.
-
-Validate:
-1. Are all requirements technically achievable with Next.js + FastAPI stack?
-2. Are there any architectural implications not considered?
-   - Real-time features → may need WebSocket
-   - File uploads → may need S3-compatible storage
-   - Complex queries → may need specific database features
-3. Are performance requirements realistic?
-4. Are there better technical alternatives for any requirements?
-5. Are there any conflicts or contradictions in requirements?
-
-Provide feedback as a list of:
-- ✅ Approved items
-- ⚠️ Concerns or suggestions
-- ❌ Technically infeasible items (if any)
-
-If everything is feasible, approve the PRD.
+⏳ PRD 최종화 중...
+   - 기능 요구 사항 작성
+   - 사용자 시나리오 생성
+   - 비즈니스 규칙 문서화
 ```
 
-Display progress:
+### 단계 6: 아키텍트 검증 (게이트 2 파트 1)
+
+기술적 타당성 검토를 위해 표준 `Architect` 에이전트 호출:
+
+**에이전트 작업**:
 ```
-⏳ Validating technical feasibility with Architect...
-```
+docs/requirements/PRD.md의 PRD를 기술적 타당성 측면에서 검토하세요.
 
-### Step 7: Address Architect Feedback
+검증 사항:
+1. 모든 요구 사항이 Next.js + FastAPI 스택으로 기술적으로 달성 가능한가?
+2. 고려되지 않은 아키텍처적 함의가 있는가?
+   - 실시간 기능 → WebSocket 필요할 수 있음
+   - 파일 업로드 → S3 호환 스토리지 필요할 수 있음
+   - 복잡한 쿼리 → 특정 데이터베이스 기능 필요할 수 있음
+3. 성능 요구 사항이 현실적인가?
+4. 어떤 요구 사항에 대해 더 나은 기술적 대안이 있는가?
+5. 요구 사항에 충돌이나 모순이 있는가?
 
-If Architect raises concerns:
-1. Display concerns to user
-2. Discuss options with user
-3. Update PRD based on decisions
-4. Re-submit to Architect if significant changes made
+다음 형태로 피드백 제공:
+- ✅ 승인된 항목
+- ⚠️ 우려 사항 또는 제안
+- ❌ 기술적으로 실현 불가능한 항목 (있는 경우)
 
-Example:
-```
-⚠️ Architect Feedback:
-
-1. Real-time notifications requirement
-   - PRD states "users see notifications instantly"
-   - This requires WebSocket implementation
-   - Adds complexity to infrastructure
-
-   Options:
-   a) Keep real-time (WebSocket) - more complex
-   b) Use polling (HTTP every 30s) - simpler
-   c) Defer to Phase 2 - simplest for MVP
-
-   Which do you prefer?
-
-2. File upload size
-   - PRD states "unlimited file size"
-   - This is not practical
-
-   Recommendation: Set limit (e.g., 10MB per file)
-   Acceptable?
+모든 것이 실현 가능하면 PRD를 승인하세요.
 ```
 
-Wait for user decisions and update PRD.
+진행 상황 표시:
+```
+⏳ 아키텍트와 기술적 타당성 검증 중...
+```
 
-### Step 8: Final Validation (GATE 2 Part 2)
+### 단계 7: 아키텍트 피드백 반영
 
-Run automated completeness check:
+아키텍트가 우려 사항을 제기한 경우:
+1. 사용자에게 우려 사항 표시
+2. 사용자와 옵션 논의
+3. 결정에 따라 PRD 업데이트
+4. 중요한 변경이 이루어진 경우 아키텍트에 재제출
+
+예시:
+```
+⚠️ 아키텍트 피드백:
+
+1. 실시간 알림 요구 사항
+   - PRD에 "사용자가 즉시 알림을 받는다"고 명시됨
+   - 이를 위해 WebSocket 구현이 필요함
+   - 인프라 복잡성이 증가함
+
+   옵션:
+   a) 실시간 유지 (WebSocket) - 더 복잡함
+   b) 폴링 사용 (HTTP 30초마다) - 더 단순함
+   c) 2단계로 연기 - MVP에서 가장 단순함
+
+   어떤 것을 선호하시나요?
+
+2. 파일 크기 제한
+   - PRD에 "무제한 파일 크기"라고 명시됨
+   - 이것은 실용적이지 않습니다
+
+   권장 사항: 제한 설정 (예: 파일당 10MB)
+   수락 가능한가요?
+```
+
+사용자 결정을 기다리고 PRD 업데이트.
+
+### 단계 8: 최종 검증 (게이트 2 파트 2)
+
+자동화된 완전성 확인 실행:
 
 ```markdown
-## GATE 2: PRD Validation Checklist
+## 게이트 2: PRD 검증 체크리스트
 
-### Completeness
-- [x] Every Figma screen has corresponding requirements
-- [x] Every button/link has defined action
-- [x] Every form has validation rules
-- [x] Every data display has data source
-- [x] All user roles defined
-- [x] All permissions specified
-- [x] All error states documented
-- [x] Non-functional requirements specified
+### 완전성
+- [x] 모든 Figma 화면에 해당하는 요구 사항 존재
+- [x] 모든 버튼/링크에 정의된 작업 존재
+- [x] 모든 폼에 유효성 검사 규칙 존재
+- [x] 모든 데이터 표시에 데이터 소스 존재
+- [x] 모든 사용자 역할 정의
+- [x] 모든 권한 명세
+- [x] 모든 오류 상태 문서화
+- [x] 비기능 요구 사항 명세
 
-### Consistency
-- [x] Terminology consistent throughout
-- [x] No conflicting requirements
-- [x] Data types consistent
+### 일관성
+- [x] 전체에 걸쳐 일관된 용어
+- [x] 상충되는 요구 사항 없음
+- [x] 데이터 유형 일관성
 
-### Clarity
-- [x] No vague terms ("about", "some", "might")
-- [x] All acronyms defined
-- [x] No assumptions left unstated
+### 명확성
+- [x] 모호한 용어 없음 ("약", "일부", "아마도")
+- [x] 모든 약어 정의
+- [x] 명시되지 않은 가정 없음
 
-### Technical Feasibility
-- [x] Architect agent approved
-- [x] No technically infeasible requirements
+### 기술적 타당성
+- [x] 아키텍트 에이전트 승인
+- [x] 기술적으로 실현 불가능한 요구 사항 없음
 ```
 
-Display validation results.
+검증 결과 표시.
 
-### Step 9: User Approval
+### 단계 9: 사용자 승인
 
-Present summary and request approval:
+요약 제시 및 승인 요청:
 
 ```
-✅ PRD Generation Complete
+✅ PRD 생성 완료
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📊 PRD Summary:
-   - Functional Requirements: {count}
-   - User Scenarios: {scenario_count}
-   - Non-Functional Requirements: {nfr_count}
-   - User Roles: {role_count}
+📊 PRD 요약:
+   - 기능 요구 사항: {count}
+   - 사용자 시나리오: {scenario_count}
+   - 비기능 요구 사항: {nfr_count}
+   - 사용자 역할: {role_count}
 
-📄 Generated Files:
+📄 생성된 파일:
    ✓ docs/requirements/PRD.md
    ✓ docs/requirements/USER_SCENARIOS.md
 
-🎯 Coverage:
-   ✓ All Figma components mapped to requirements
-   ✓ All user flows documented
-   ✓ Architect validated for technical feasibility
+🎯 커버리지:
+   ✓ 모든 Figma 컴포넌트가 요구 사항에 매핑됨
+   ✓ 모든 사용자 흐름 문서화됨
+   ✓ 기술적 타당성 아키텍트 검증됨
 
-🔍 Please review:
-   1. Open docs/requirements/PRD.md
-   2. Verify all requirements are correct and complete
-   3. Open docs/requirements/USER_SCENARIOS.md
-   4. Verify all scenarios match your expectations
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-❓ Is this PRD complete and accurate? Ready to proceed to architecture design?
-
-Type "yes" to approve, or provide feedback for revisions.
-```
-
-Wait for user response:
-- If "yes": Proceed to exit
-- If feedback: Update PRD, re-validate
-- If "no": Ask what needs changes
-
-### Step 10: Exit
-
-Once approved:
-
-```
-🎉 GATE 2 PASSED: PRD Validated and Approved
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Next step: Design architecture based on this PRD
-
-Run: /architecture-design
-
-This will:
-- Design DDD-based fullstack architecture
-- Select technology stack (database, caching, etc.)
-- Create detailed implementation plan
-- Generate implementation checklist
+🔍 검토 사항:
+   1. docs/requirements/PRD.md 열기
+   2. 모든 요구 사항이 올바르고 완전한지 확인
+   3. docs/requirements/USER_SCENARIOS.md 열기
+   4. 모든 시나리오가 기대에 일치하는지 확인
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ 이 PRD가 완전하고 정확한가요? 아키텍처 설계로 진행할 준비가 되었나요?
+
+"yes"를 입력하여 승인하거나, 수정을 위한 피드백을 제공하세요.
+```
+
+사용자 응답 대기:
+- "yes": 종료로 진행
+- 피드백: PRD 업데이트, 재검증
+- "no": 변경이 필요한 사항 질문
+
+### 단계 10: 종료
+
+승인 후:
+
+```
+🎉 게이트 2 통과: PRD 검증 및 승인됨
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+다음 단계: 이 PRD를 기반으로 아키텍처 설계
+
+실행: /architecture-design
+
+이 스킬은:
+- DDD 기반 풀스택 아키텍처 설계
+- 기술 스택 선택 (데이터베이스, 캐싱 등)
+- 상세한 구현 계획 생성
+- 구현 체크리스트 생성
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ---
 
-## Exit Criteria (GATE 2: PRD Validation)
+## 종료 기준 (게이트 2: PRD 검증)
 
-This skill is complete when:
-- [x] `docs/requirements/PRD.md` created and complete
-- [x] `docs/requirements/USER_SCENARIOS.md` created and complete
-- [x] All Figma components have corresponding requirements
-- [x] All user scenarios documented (happy + edge + error paths)
-- [x] Business logic is unambiguous
-- [x] Validation rules are complete
-- [x] Error handling specified
-- [x] Non-functional requirements defined
-- [x] Architect agent confirmed technical feasibility
-- [x] User approved the PRD
-
----
-
-## Agents Used
-
-- **prd-specialist** (custom): PRD writing and domain interview expert
-- **Architect** (standard): Technical feasibility validation
+이 스킬은 다음 조건 충족 시 완료:
+- [x] `docs/requirements/PRD.md` 생성 및 완성
+- [x] `docs/requirements/USER_SCENARIOS.md` 생성 및 완성
+- [x] 모든 Figma 컴포넌트에 해당하는 요구 사항 존재
+- [x] 모든 사용자 시나리오 문서화 (행복 + 엣지 + 오류 경로)
+- [x] 비즈니스 로직이 명확함
+- [x] 유효성 검사 규칙 완전
+- [x] 오류 처리 명세
+- [x] 비기능 요구 사항 정의
+- [x] 아키텍트 에이전트가 기술적 타당성 확인
+- [x] 사용자가 PRD 승인
 
 ---
 
-## Error Handling
+## 사용되는 에이전트
 
-### Missing Component Mapping
+- **prd-specialist** (커스텀): PRD 작성 및 도메인 인터뷰 전문가
+- **Architect** (표준): 기술적 타당성 검증
+
+---
+
+## 오류 처리
+
+### 컴포넌트 매핑 누락
 ```
-❌ Error: Component mapping not found
+❌ 오류: 컴포넌트 매핑을 찾을 수 없습니다
 
-Please run /figma-import first to analyze the Figma design.
-```
-
-### Incomplete Interview
-```
-⚠️ Warning: Interview incomplete
-
-Some questions remain unanswered:
-- Post validation rules
-- User permissions
-
-Would you like to:
-1. Continue with assumptions (documented in PRD)
-2. Resume interview
+Figma 디자인을 분석하려면 먼저 /figma-import를 실행하세요.
 ```
 
-### Architect Rejects Requirements
+### 인터뷰 불완전
 ```
-❌ Architect Feedback: Technically Infeasible
+⚠️ 경고: 인터뷰 불완전
 
-The following requirements cannot be implemented with the
-current tech stack:
+일부 질문이 답변되지 않음:
+- 게시물 유효성 검사 규칙
+- 사용자 권한
 
-- FR-015: Real-time collaborative editing
-  Issue: Requires operational transformation or CRDT
-  Recommendation: Use turn-based editing or defer to Phase 2
+다음 중 선택하세요:
+1. 가정을 두고 진행 (PRD에 문서화됨)
+2. 인터뷰 재개
+```
 
-Please revise requirements or discuss alternatives.
+### 아키텍트가 요구 사항 거부
+```
+❌ 아키텍트 피드백: 기술적으로 실현 불가능
+
+다음 요구 사항은 현재 기술 스택으로 구현할 수 없습니다:
+
+- FR-015: 실시간 협업 편집
+  문제: 운영 변환 또는 CRDT 필요
+  권장 사항: 순차 편집 사용 또는 2단계로 연기
+
+요구 사항을 수정하거나 대안을 논의하세요.
 ```
 
 ---
 
-## Tips for Users
+## 사용자를 위한 팁
 
-1. **Be Specific**: The more specific your answers, the better the PRD
-2. **Think About Errors**: Consider what should happen when things go wrong
-3. **Consider Scale**: Think about how many users, how much data
-4. **Security Matters**: Don't forget permissions and authentication
-5. **Iterate**: It's okay to revise after seeing the PRD - clarity is key
-
----
-
-## Related Skills
-
-- **Previous**: `/figma-import` - Figma analysis (must complete first)
-- **Next**: `/architecture-design` - Architecture design
-- **Series**: Part 2 of 6 in Figma-to-App workflow
+1. **구체적으로**: 답변이 구체적일수록 PRD가 더 좋아집니다
+2. **오류 생각하기**: 잘못될 때 어떻게 되어야 하는지 고려하세요
+3. **규모 고려**: 사용자 수, 데이터 양 생각하세요
+4. **보안 중요**: 권한과 인증을 잊지 마세요
+5. **반복**: PRD를 본 후 수정하는 것은 괜찮습니다 - 명확성이 핵심입니다
 
 ---
 
-## Notes
+## 관련 스킬
 
-- Interview duration varies based on app complexity (simple: 10 min, complex: 30+ min)
-- PRD is the contract for implementation - invest time to get it right
-- Architect validation prevents technical surprises later
-- You can always return and update the PRD if requirements change
+- **이전**: `/figma-import` - Figma 분석 (먼저 완료해야 함)
+- **다음**: `/architecture-design` - 아키텍처 설계
+- **시리즈**: Figma-to-App 워크플로우의 2/6
+
+---
+
+## 참고 사항
+
+- 인터뷰 시간은 앱 복잡성에 따라 다름 (단순: 10분, 복잡: 30분 이상)
+- PRD는 구현을 위한 계약입니다 - 올바르게 만드는 데 시간을 투자하세요
+- 아키텍트 검증은 나중에 기술적 놀라움을 방지합니다
+- 요구 사항이 변경되면 언제든지 돌아와서 PRD를 업데이트할 수 있습니다

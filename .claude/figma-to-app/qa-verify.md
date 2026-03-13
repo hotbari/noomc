@@ -1,798 +1,798 @@
-# Skill: QA Verify
+# 스킬: QA 검증
 
-**Name**: `qa-verify`
-**Description**: Comprehensive QA verification with E2E tests and browser validation
-**Category**: Figma-to-App Workflow
-**User-invocable**: Yes
-
----
-
-## Purpose
-
-Performs comprehensive quality assurance including E2E test implementation, Agent Browser MCP validation, PRD requirement verification, and code review. Ensures the application meets all specifications before deployment.
+**이름**: `qa-verify`
+**설명**: E2E 테스트 및 브라우저 검증을 통한 포괄적인 QA 검증
+**카테고리**: Figma-to-App 워크플로우
+**사용자 실행 가능**: 예
 
 ---
 
-## Usage
+## 목적
+
+E2E 테스트 구현, Agent Browser MCP 검증, PRD 요구 사항 확인, 코드 리뷰를 포함한 포괄적인 품질 보증을 수행합니다. 배포 전 애플리케이션이 모든 명세를 충족하는지 확인합니다.
+
+---
+
+## 사용법
 
 ```
 /qa-verify
 ```
 
-**Prerequisites**: Must have completed `/implement` first.
+**사전 조건**: `/implement`를 먼저 완료해야 합니다.
 
 ---
 
-## Pre-conditions (Entry Gate)
+## 사전 조건 (입구 게이트)
 
-Before starting:
-- [x] GATE 4 passed: Implementation complete
-- [x] Frontend and backend code implemented
-- [x] All unit tests passing
-- [x] Integration smoke tests passing
-- [ ] Application is running (frontend + backend)
+시작 전:
+- [x] 게이트 4 통과: 구현 완료
+- [x] 프론트엔드 및 백엔드 코드 구현됨
+- [x] 모든 단위 테스트 통과
+- [x] 통합 스모크 테스트 통과
+- [ ] 애플리케이션이 실행 중 (프론트엔드 + 백엔드)
 
 ---
 
-## Execution Flow
+## 실행 흐름
 
-### Step 1: Initialize
+### 단계 1: 초기화
 
-Display welcome message:
+환영 메시지 표시:
 
 ```
-🧪 QA Verification Starting
+🧪 QA 검증 시작
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-This skill will comprehensively verify the application:
-1. Write and run E2E tests (Playwright)
-2. Validate user flows with Agent Browser MCP
-3. Verify all PRD requirements
-4. Perform code review (patterns, tests, security)
-5. Generate QA report
+이 스킬은 애플리케이션을 포괄적으로 검증합니다:
+1. E2E 테스트 작성 및 실행 (Playwright)
+2. Agent Browser MCP로 사용자 흐름 검증
+3. 모든 PRD 요구 사항 확인
+4. 코드 리뷰 수행 (패턴, 테스트, 보안)
+5. QA 보고서 생성
 
-Estimated time: 30-60 minutes
+예상 시간: 30-60분
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Starting QA process...
+QA 프로세스 시작 중...
 ```
 
-### Step 2: Environment Verification
+### 단계 2: 환경 검증
 
-Ensure application is running:
+애플리케이션이 실행 중인지 확인:
 
 ```bash
-# Check if servers are up
-curl http://localhost:3000 -I    # Frontend
-curl http://localhost:8000/health # Backend
+# 서버 실행 여부 확인
+curl http://localhost:3000 -I    # 프론트엔드
+curl http://localhost:8000/health # 백엔드
 ```
 
-If not running:
+실행 중이지 않은 경우:
 ```
-⚠️ Application not running
+⚠️ 애플리케이션이 실행되지 않음
 
-Starting services:
-- Backend: uvicorn app.main:app --reload
-- Frontend: npm run dev
+서비스 시작 중:
+- 백엔드: uvicorn app.main:app --reload
+- 프론트엔드: npm run dev
 
-Waiting for services to be ready...
+서비스 준비 대기 중...
 
-✅ Services ready
-   - Frontend: http://localhost:3000
-   - Backend: http://localhost:8000
+✅ 서비스 준비됨
+   - 프론트엔드: http://localhost:3000
+   - 백엔드: http://localhost:8000
 ```
 
-### Step 3: E2E Test Implementation
+### 단계 3: E2E 테스트 구현
 
-Launch `qa-specialist` agent to write E2E tests:
+`qa-specialist` 에이전트를 실행하여 E2E 테스트 작성:
 
-**Task for Agent**:
+**에이전트 작업**:
 ```
-Write comprehensive E2E tests using Playwright based on USER_SCENARIOS.md
+USER_SCENARIOS.md를 기반으로 Playwright를 사용하여 포괄적인 E2E 테스트 작성
 
-Reference files:
-- docs/requirements/USER_SCENARIOS.md (all scenarios to test)
-- docs/requirements/PRD.md (requirements)
-- docs/design/COMPONENT_MAPPING.md (UI elements)
+참조 파일:
+- docs/requirements/USER_SCENARIOS.md (테스트할 모든 시나리오)
+- docs/requirements/PRD.md (요구 사항)
+- docs/design/COMPONENT_MAPPING.md (UI 요소)
 
-Instructions:
+지침:
 
-1. Set up Playwright:
+1. Playwright 설정:
    ```bash
    cd frontend
    npm install -D @playwright/test
    npx playwright install
    ```
 
-2. Create E2E test files for each scenario in USER_SCENARIOS.md:
-   - tests/e2e/auth.spec.ts (login, registration, logout)
-   - tests/e2e/posts.spec.ts (create, read, update, delete posts)
-   - tests/e2e/comments.spec.ts (add comments)
-   - tests/e2e/[other-scenarios].spec.ts
+2. USER_SCENARIOS.md의 각 시나리오에 대한 E2E 테스트 파일 생성:
+   - tests/e2e/auth.spec.ts (로그인, 등록, 로그아웃)
+   - tests/e2e/posts.spec.ts (게시물 생성, 조회, 수정, 삭제)
+   - tests/e2e/comments.spec.ts (댓글 추가)
+   - tests/e2e/[기타-시나리오].spec.ts
 
-3. For EACH scenario, write tests for:
-   - Happy path (normal flow)
-   - Alternative flows (edge cases)
-   - Error flows (validation errors, API failures)
+3. 각 시나리오에 대해 다음 테스트 작성:
+   - 해피 패스 (정상 흐름)
+   - 대안 흐름 (엣지 케이스)
+   - 오류 흐름 (유효성 검사 오류, API 실패)
 
-4. Use Page Object Model for maintainability
+4. 유지 관리성을 위한 Page Object Model 사용
 
-5. Include:
-   - Form validation tests
-   - API integration tests
-   - Navigation tests
-   - Error handling tests
-   - Empty state tests
+5. 포함 항목:
+   - 폼 유효성 검사 테스트
+   - API 통합 테스트
+   - 내비게이션 테스트
+   - 오류 처리 테스트
+   - 빈 상태 테스트
 
-6. Run all tests and ensure they pass
+6. 모든 테스트 실행 및 통과 확인
 
-Deliverables:
-- tests/e2e/*.spec.ts (all E2E tests)
+결과물:
+- tests/e2e/*.spec.ts (모든 E2E 테스트)
 - tests/e2e/pages/*.ts (Page Objects)
 - playwright.config.ts
-- All tests passing
+- 모든 테스트 통과
 
-Validation:
-- npx playwright test passes
-- All USER_SCENARIOS covered
+검증:
+- npx playwright test 통과
+- 모든 USER_SCENARIOS 커버됨
 ```
 
-Display progress:
+진행 상황 표시:
 ```
-⏳ Writing E2E tests...
-   - Analyzing user scenarios
-   - Creating test files
-   - Implementing Page Objects
-   - Running tests
-```
-
-Monitor agent progress and display results:
-```
-✅ E2E Tests Written
-
-   Test Suites: 5
-   Total Tests: 32
-   Passing: 30
-   Failing: 2
-
-   Failures:
-   ❌ tests/e2e/posts.spec.ts:56 - Delete post redirects incorrectly
-   ❌ tests/e2e/auth.spec.ts:89 - Password reset flow broken
-
-   Debugging failures...
+⏳ E2E 테스트 작성 중...
+   - 사용자 시나리오 분석
+   - 테스트 파일 생성
+   - Page Objects 구현
+   - 테스트 실행
 ```
 
-### Step 4: Debug and Fix Test Failures
-
-For each failing test:
-
-1. **Analyze failure**:
-   - Read test code
-   - Read error message
-   - Check screenshots (Playwright captures automatically)
-
-2. **Compare with PRD**:
-   - What does PRD say should happen?
-   - Is test wrong, or is implementation wrong?
-
-3. **Fix** (either test or implementation):
-   - If implementation bug: Update code, re-run test
-   - If test bug: Update test
-
-4. **Re-validate**:
-   - Re-run all tests
-   - Ensure fix doesn't break other tests
-
-Example fix process:
+에이전트 진행 상황 모니터링 및 결과 표시:
 ```
-🔍 Debugging: Delete post redirect failure
+✅ E2E 테스트 작성됨
 
-PRD (FR-008): "After deleting a post, user should be redirected to dashboard"
-Implementation: Currently redirects to post detail page (bug)
+   테스트 스위트: 5개
+   총 테스트: 32개
+   통과: 30개
+   실패: 2개
 
-Action: Updating frontend/src/components/posts/DeletePostButton.tsx
-        Line 23: router.push('/dashboard') instead of router.push(`/posts/${postId}`)
+   실패:
+   ❌ tests/e2e/posts.spec.ts:56 - 게시물 삭제 후 잘못된 리디렉션
+   ❌ tests/e2e/auth.spec.ts:89 - 비밀번호 재설정 흐름 오류
 
-Re-running test...
-
-✅ Test now passing
+   실패 디버깅 중...
 ```
 
-Repeat until all tests pass:
+### 단계 4: 테스트 실패 디버그 및 수정
+
+각 실패한 테스트에 대해:
+
+1. **실패 분석**:
+   - 테스트 코드 읽기
+   - 오류 메시지 읽기
+   - 스크린샷 확인 (Playwright가 자동으로 캡처)
+
+2. **PRD와 비교**:
+   - PRD에서 무엇이 일어나야 하는가?
+   - 테스트가 잘못된 것인가, 아니면 구현이 잘못된 것인가?
+
+3. **수정** (테스트 또는 구현):
+   - 구현 버그인 경우: 코드 업데이트 후 테스트 재실행
+   - 테스트 버그인 경우: 테스트 업데이트
+
+4. **재검증**:
+   - 모든 테스트 재실행
+   - 수정이 다른 테스트를 깨지 않는지 확인
+
+수정 프로세스 예시:
 ```
-✅ All E2E Tests Passing
+🔍 디버깅: 게시물 삭제 후 리디렉션 실패
 
-   Test Suites: 5
-   Total Tests: 32
-   Passing: 32
-   Failing: 0
+PRD (FR-008): "게시물 삭제 후 사용자는 대시보드로 리디렉션되어야 함"
+구현: 현재 게시물 상세 페이지로 리디렉션 (버그)
 
-   Execution time: 2m 34s
-```
+조치: frontend/src/components/posts/DeletePostButton.tsx 업데이트 중
+        23번 줄: router.push('/dashboard') → router.push(`/posts/${postId}`)에서 수정
 
-### Step 5: Agent Browser MCP Validation
+테스트 재실행 중...
 
-Use Agent Browser MCP to manually validate critical flows:
-
-**Task for Agent**:
-```
-Use Agent Browser MCP to validate the application's critical user flows
-and verify visual fidelity against Figma design.
-
-Critical Flows to Test:
-
-1. User Registration Flow
-   - Navigate to http://localhost:3000/register
-   - Fill registration form
-   - Submit and verify redirect to dashboard
-   - Verify user data displayed correctly
-   - Take screenshot
-
-2. User Login Flow
-   - Navigate to http://localhost:3000/login
-   - Fill login form
-   - Submit and verify redirect
-   - Take screenshot
-
-3. Create Post Flow
-   - Navigate to dashboard
-   - Click "New Post" button
-   - Fill post form (title, content)
-   - Submit and verify post created
-   - Verify post appears in list
-   - Take screenshot
-
-4. Visual Fidelity Check
-   - Compare screenshots with Figma design
-   - Verify colors match DESIGN_SYSTEM.md
-   - Verify spacing matches
-   - Verify typography matches
-   - Document any discrepancies
-
-5. Responsive Design Check
-   - Resize browser to mobile (375px)
-   - Verify layout adapts correctly
-   - Resize to tablet (768px)
-   - Resize to desktop (1024px)
-   - Take screenshots at each size
-
-6. Error Handling Check
-   - Submit forms with invalid data
-   - Verify error messages display correctly
-   - Verify error styling matches design
-
-Report findings:
-- All flows working? Yes/No
-- Visual discrepancies found? List them
-- Responsive design working? Yes/No
-- Error handling correct? Yes/No
+✅ 테스트 이제 통과
 ```
 
-Display progress:
+모든 테스트가 통과할 때까지 반복:
 ```
-⏳ Agent Browser MCP Validation in progress...
-   - Testing user registration flow
-   - Testing user login flow
-   - Testing create post flow
-   - Checking visual fidelity
-   - Testing responsive design
+✅ 모든 E2E 테스트 통과
+
+   테스트 스위트: 5개
+   총 테스트: 32개
+   통과: 32개
+   실패: 0개
+
+   실행 시간: 2분 34초
 ```
 
-Review agent findings:
+### 단계 5: Agent Browser MCP 검증
+
+Agent Browser MCP를 사용하여 핵심 흐름 수동 검증:
+
+**에이전트 작업**:
 ```
-📊 Agent Browser MCP Results
+Agent Browser MCP를 사용하여 애플리케이션의 핵심 사용자 흐름을 검증하고
+Figma 디자인에 대한 시각적 충실도를 확인하세요.
+
+테스트할 핵심 흐름:
+
+1. 사용자 등록 흐름
+   - http://localhost:3000/register로 이동
+   - 등록 폼 작성
+   - 제출 후 대시보드로 리디렉션 확인
+   - 사용자 데이터가 올바르게 표시되는지 확인
+   - 스크린샷 촬영
+
+2. 사용자 로그인 흐름
+   - http://localhost:3000/login으로 이동
+   - 로그인 폼 작성
+   - 제출 후 리디렉션 확인
+   - 스크린샷 촬영
+
+3. 게시물 생성 흐름
+   - 대시보드로 이동
+   - "새 게시물" 버튼 클릭
+   - 게시물 폼 작성 (제목, 내용)
+   - 제출 후 게시물 생성 확인
+   - 목록에 게시물 표시 확인
+   - 스크린샷 촬영
+
+4. 시각적 충실도 확인
+   - 스크린샷을 Figma 디자인과 비교
+   - 색상이 DESIGN_SYSTEM.md와 일치하는지 확인
+   - 간격 일치 여부 확인
+   - 타이포그래피 일치 여부 확인
+   - 불일치 사항 문서화
+
+5. 반응형 디자인 확인
+   - 브라우저를 모바일 (375px)로 크기 조정
+   - 레이아웃이 올바르게 적응하는지 확인
+   - 태블릿 (768px)으로 조정
+   - 데스크톱 (1024px)으로 조정
+   - 각 크기에서 스크린샷 촬영
+
+6. 오류 처리 확인
+   - 잘못된 데이터로 폼 제출
+   - 오류 메시지가 올바르게 표시되는지 확인
+   - 오류 스타일이 디자인과 일치하는지 확인
+
+결과 보고:
+- 모든 흐름이 작동하는가? 예/아니오
+- 시각적 불일치 발견? 목록으로 작성
+- 반응형 디자인 작동? 예/아니오
+- 오류 처리 올바른가? 예/아니오
+```
+
+진행 상황 표시:
+```
+⏳ Agent Browser MCP 검증 진행 중...
+   - 사용자 등록 흐름 테스트
+   - 사용자 로그인 흐름 테스트
+   - 게시물 생성 흐름 테스트
+   - 시각적 충실도 확인
+   - 반응형 디자인 테스트
+```
+
+에이전트 결과 검토:
+```
+📊 Agent Browser MCP 결과
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-✅ User Flows:
-   ✓ Registration flow: Working
-   ✓ Login flow: Working
-   ✓ Create post flow: Working
-   ✓ Delete post flow: Working (after fix)
+✅ 사용자 흐름:
+   ✓ 등록 흐름: 작동
+   ✓ 로그인 흐름: 작동
+   ✓ 게시물 생성 흐름: 작동
+   ✓ 게시물 삭제 흐름: 작동 (수정 후)
 
-⚠️ Visual Fidelity:
-   ✓ Colors match Figma
-   ✓ Typography matches Figma
-   ✗ Header spacing: 16px instead of 24px (DESIGN_SYSTEM.md)
-   ✗ Button border radius: 8px instead of 6px
+⚠️ 시각적 충실도:
+   ✓ 색상이 Figma와 일치
+   ✓ 타이포그래피가 Figma와 일치
+   ✗ 헤더 간격: 24px 대신 16px (DESIGN_SYSTEM.md)
+   ✗ 버튼 테두리 반경: 6px 대신 8px
 
-✅ Responsive Design:
-   ✓ Mobile (375px): Layout adapts correctly
-   ✓ Tablet (768px): Layout adapts correctly
-   ✓ Desktop (1024px+): Layout correct
+✅ 반응형 디자인:
+   ✓ 모바일 (375px): 레이아웃 올바르게 적응
+   ✓ 태블릿 (768px): 레이아웃 올바르게 적응
+   ✓ 데스크톱 (1024px+): 레이아웃 올바름
 
-✅ Error Handling:
-   ✓ Form validation errors display correctly
-   ✓ API errors show user-friendly messages
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Action needed: Fix visual discrepancies
-```
-
-### Step 6: Fix Visual Discrepancies
-
-If Agent Browser MCP found visual issues:
-
-```
-🎨 Fixing visual discrepancies...
-
-Issue 1: Header spacing (16px → 24px)
-   File: frontend/src/components/layouts/Header.tsx
-   Change: className="p-4" → className="p-6"
-
-Issue 2: Button border radius (8px → 6px)
-   File: frontend/tailwind.config.ts
-   Change: borderRadius.DEFAULT = "0.5rem" → "0.375rem"
-
-Re-validating with Agent Browser MCP...
-
-✅ Visual discrepancies fixed
-```
-
-### Step 7: PRD Requirements Validation
-
-Validate against `docs/implementation/CHECKLIST.md`:
-
-**Task for Agent**:
-```
-Go through CHECKLIST.md item by item and verify each requirement is implemented.
-
-Process:
-1. Read docs/implementation/CHECKLIST.md
-2. For each requirement (FR-XXX):
-   - Test the feature manually or verify E2E test exists
-   - Check implementation exists in code
-   - Mark as validated or note missing
-
-3. For non-functional requirements:
-   - Performance: Run Lighthouse tests
-   - Security: Verify authentication, authorization
-   - Accessibility: Run axe accessibility scanner
-
-4. Generate validation report with:
-   - Total requirements
-   - Validated requirements
-   - Missing requirements (if any)
-   - Non-functional requirement status
-
-Output: Updated CHECKLIST.md with validation status
-```
-
-Display progress:
-```
-⏳ Validating PRD requirements...
-   - Checking functional requirements (45 total)
-   - Checking non-functional requirements (8 total)
-   - Running performance tests
-   - Running accessibility tests
-```
-
-Results:
-```
-📋 PRD Validation Results
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Functional Requirements:
-✅ Validated: 43/45
-⚠️ Partially Implemented: 2/45
-❌ Missing: 0/45
-
-Partial implementations:
-- FR-015: Email notifications (deferred to Phase 2)
-- FR-022: Export data (deferred to Phase 2)
-
-Non-Functional Requirements:
-✅ Performance: All targets met
-   - Page load: 1.2s (target: < 2s)
-   - API response: 280ms p95 (target: < 500ms)
-
-✅ Security: All requirements met
-   - Authentication: JWT working
-   - Authorization: Role-based access working
-   - Input validation: All endpoints validated
-
-✅ Accessibility: WCAG 2.1 Level AA
-   - axe scanner: 0 violations
-   - Keyboard navigation: Working
-   - Screen reader: All forms labeled
-
-✅ Browser Compatibility:
-   - Chrome: Passing
-   - Firefox: Passing
-   - Safari: Passing
+✅ 오류 처리:
+   ✓ 폼 유효성 검사 오류 올바르게 표시
+   ✓ API 오류에 사용자 친화적 메시지 표시
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Overall: 96% requirements validated
+조치 필요: 시각적 불일치 수정
 ```
 
-### Step 8: Code Review
+### 단계 6: 시각적 불일치 수정
 
-Launch `qa-specialist` agent for code review:
+Agent Browser MCP가 시각적 문제를 발견한 경우:
 
-**Task for Agent**:
 ```
-Perform comprehensive code review of frontend and backend code.
+🎨 시각적 불일치 수정 중...
 
-Review Criteria:
+문제 1: 헤더 간격 (16px → 24px)
+   파일: frontend/src/components/layouts/Header.tsx
+   변경: className="p-4" → className="p-6"
 
-Backend (FastAPI):
-1. Error Handling
-   - All endpoints have try/catch
-   - Proper HTTP status codes returned
-   - User-friendly error messages
+문제 2: 버튼 테두리 반경 (8px → 6px)
+   파일: frontend/tailwind.config.ts
+   변경: borderRadius.DEFAULT = "0.5rem" → "0.375rem"
 
-2. Testing
-   - Unit tests exist for all use cases
-   - Integration tests for all API endpoints
-   - Test coverage > 80%
+Agent Browser MCP로 재검증 중...
 
-3. Logging
-   - Important actions logged (registration, login, errors)
-   - Sensitive data not logged (passwords, tokens)
+✅ 시각적 불일치 수정됨
+```
 
-4. Security
-   - No hardcoded secrets
-   - Passwords hashed (bcrypt)
-   - JWT tokens validated
-   - SQL injection protection (parameterized queries)
+### 단계 7: PRD 요구 사항 검증
 
-5. DDD Patterns
-   - Business logic in domain layer
-   - Repositories follow interface
-   - Use cases are thin orchestrators
+`docs/implementation/CHECKLIST.md`에 대한 검증:
 
-6. Code Quality
-   - Type hints used (mypy passes)
-   - Linting clean (ruff)
-   - No code duplication
+**에이전트 작업**:
+```
+CHECKLIST.md의 각 항목을 검토하고 각 요구 사항이 구현되었는지 확인하세요.
 
-Frontend (Next.js):
-1. Error Handling
-   - API errors displayed to users
-   - Form validation errors shown
-   - Network errors handled gracefully
+프로세스:
+1. docs/implementation/CHECKLIST.md 읽기
+2. 각 요구 사항 (FR-XXX)에 대해:
+   - 수동으로 기능 테스트 또는 E2E 테스트 존재 여부 확인
+   - 코드에 구현이 존재하는지 확인
+   - 검증됨 또는 누락으로 표시
 
-2. Loading States
-   - Loading indicators during API calls
-   - Skeleton screens for data loading
+3. 비기능적 요구 사항에 대해:
+   - 성능: Lighthouse 테스트 실행
+   - 보안: 인증, 권한 부여 확인
+   - 접근성: axe 접근성 스캐너 실행
 
-3. Empty States
-   - Handled when no data (e.g., no posts yet)
+4. 다음을 포함한 검증 보고서 생성:
+   - 총 요구 사항
+   - 검증된 요구 사항
+   - 누락된 요구 사항 (있는 경우)
+   - 비기능적 요구 사항 상태
+
+출력: 검증 상태가 업데이트된 CHECKLIST.md
+```
+
+진행 상황 표시:
+```
+⏳ PRD 요구 사항 검증 중...
+   - 기능적 요구 사항 확인 (총 45개)
+   - 비기능적 요구 사항 확인 (총 8개)
+   - 성능 테스트 실행
+   - 접근성 테스트 실행
+```
+
+결과:
+```
+📋 PRD 검증 결과
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+기능적 요구 사항:
+✅ 검증됨: 43/45
+⚠️ 부분 구현: 2/45
+❌ 누락: 0/45
+
+부분 구현:
+- FR-015: 이메일 알림 (2단계로 연기)
+- FR-022: 데이터 내보내기 (2단계로 연기)
+
+비기능적 요구 사항:
+✅ 성능: 모든 목표 달성
+   - 페이지 로드: 1.2초 (목표: < 2초)
+   - API 응답: p95 280ms (목표: < 500ms)
+
+✅ 보안: 모든 요구 사항 충족
+   - 인증: JWT 작동
+   - 권한 부여: 역할 기반 접근 작동
+   - 입력 유효성 검사: 모든 엔드포인트 검증됨
+
+✅ 접근성: WCAG 2.1 Level AA
+   - axe 스캐너: 0개 위반
+   - 키보드 내비게이션: 작동
+   - 스크린 리더: 모든 폼에 레이블 있음
+
+✅ 브라우저 호환성:
+   - Chrome: 통과
+   - Firefox: 통과
+   - Safari: 통과
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+전체: 96% 요구 사항 검증됨
+```
+
+### 단계 8: 코드 리뷰
+
+코드 리뷰를 위해 `qa-specialist` 에이전트 실행:
+
+**에이전트 작업**:
+```
+프론트엔드 및 백엔드 코드의 포괄적인 코드 리뷰 수행.
+
+리뷰 기준:
+
+백엔드 (FastAPI):
+1. 오류 처리
+   - 모든 엔드포인트에 try/catch 있음
+   - 올바른 HTTP 상태 코드 반환
+   - 사용자 친화적인 오류 메시지
+
+2. 테스트
+   - 모든 유스케이스에 단위 테스트 존재
+   - 모든 API 엔드포인트에 통합 테스트
+   - 테스트 커버리지 > 80%
+
+3. 로깅
+   - 중요한 작업 로깅됨 (등록, 로그인, 오류)
+   - 민감한 데이터 로깅 안 됨 (비밀번호, 토큰)
+
+4. 보안
+   - 하드코딩된 비밀 없음
+   - 비밀번호 해싱됨 (bcrypt)
+   - JWT 토큰 검증됨
+   - SQL 인젝션 방지 (파라미터화된 쿼리)
+
+5. DDD 패턴
+   - 비즈니스 로직이 도메인 레이어에 있음
+   - 리포지토리가 인터페이스를 따름
+   - 유스케이스가 얇은 오케스트레이터
+
+6. 코드 품질
+   - 타입 힌트 사용됨 (mypy 통과)
+   - 린팅 클린 (ruff)
+   - 코드 중복 없음
+
+프론트엔드 (Next.js):
+1. 오류 처리
+   - API 오류가 사용자에게 표시됨
+   - 폼 유효성 검사 오류 표시됨
+   - 네트워크 오류가 우아하게 처리됨
+
+2. 로딩 상태
+   - API 호출 중 로딩 표시기
+   - 데이터 로딩을 위한 스켈레톤 화면
+
+3. 빈 상태
+   - 데이터 없을 때 처리됨 (예: 게시물 없음)
 
 4. TypeScript
-   - No 'any' types
-   - Strict mode enabled
-   - Shared types used
+   - 'any' 타입 없음
+   - strict 모드 활성화
+   - 공유 타입 사용됨
 
-5. Accessibility
-   - Semantic HTML
-   - ARIA labels on custom components
-   - Keyboard navigation works
+5. 접근성
+   - 시맨틱 HTML
+   - 커스텀 컴포넌트에 ARIA 레이블
+   - 키보드 내비게이션 작동
 
-6. Performance
-   - No unnecessary re-renders
-   - Lazy loading where appropriate
-   - Images optimized
+6. 성능
+   - 불필요한 재렌더링 없음
+   - 적절한 곳에 지연 로딩
+   - 이미지 최적화됨
 
-Generate review report with:
-- Issues found (categorized by severity: Critical, High, Medium, Low)
-- Recommendations
-- Overall code quality score
+다음을 포함한 리뷰 보고서 생성:
+- 발견된 문제 (심각도별 분류: Critical, High, Medium, Low)
+- 권고 사항
+- 전체 코드 품질 점수
 
-Output: docs/qa/CODE_REVIEW.md
+출력: docs/qa/CODE_REVIEW.md
 ```
 
-Display progress:
+진행 상황 표시:
 ```
-⏳ Code review in progress...
-   - Reviewing backend code
-   - Reviewing frontend code
-   - Checking patterns and practices
+⏳ 코드 리뷰 진행 중...
+   - 백엔드 코드 리뷰
+   - 프론트엔드 코드 리뷰
+   - 패턴 및 관행 확인
 ```
 
-Review results:
+리뷰 결과:
 ```
-📝 Code Review Results
+📝 코드 리뷰 결과
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Overall Code Quality: 8.5/10
+전체 코드 품질: 8.5/10
 
-Issues Found:
-❌ Critical (0):
-   None
+발견된 문제:
+❌ Critical (0개):
+   없음
 
-⚠️ High (2):
-   1. Backend: Missing rate limiting on auth endpoints
-      Impact: Vulnerable to brute force attacks
-      Fix: Add rate limiter middleware
+⚠️ High (2개):
+   1. 백엔드: 인증 엔드포인트에 속도 제한 없음
+      영향: 브루트 포스 공격에 취약
+      수정: 속도 제한 미들웨어 추가
 
-   2. Frontend: API keys exposed in client code
-      Impact: Security risk
-      Fix: Move to environment variables
+   2. 프론트엔드: 클라이언트 코드에 API 키 노출됨
+      영향: 보안 위험
+      수정: 환경 변수로 이동
 
-⚠️ Medium (5):
-   1. Backend: Some database queries not indexed
-   2. Frontend: Large bundle size (3.2MB)
-   3. Backend: Inconsistent error messages
-   4. Frontend: Missing loading states on 3 pages
-   5. Backend: Test coverage 78% (target: 80%)
+⚠️ Medium (5개):
+   1. 백엔드: 일부 데이터베이스 쿼리에 인덱스 없음
+   2. 프론트엔드: 번들 크기 큼 (3.2MB)
+   3. 백엔드: 일관성 없는 오류 메시지
+   4. 프론트엔드: 3개 페이지에 로딩 상태 없음
+   5. 백엔드: 테스트 커버리지 78% (목표: 80%)
 
-ℹ️ Low (8):
-   [Minor code style issues, non-critical improvements]
+ℹ️ Low (8개):
+   [소소한 코드 스타일 문제, 중요하지 않은 개선 사항]
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Action: Fix high-priority issues before deployment
+조치: 배포 전 우선순위 높은 문제 수정
 
-Full report: docs/qa/CODE_REVIEW.md
+전체 보고서: docs/qa/CODE_REVIEW.md
 ```
 
-### Step 9: Fix Critical & High Issues
+### 단계 9: Critical 및 High 문제 수정
 
-Address high-priority issues found in code review:
-
-```
-🔧 Fixing high-priority issues...
-
-Issue 1: Adding rate limiting to auth endpoints
-   File: backend/app/api/middleware/rate_limit.py
-   Adding: Slowapi rate limiter (5 requests/minute)
-
-Issue 2: Removing exposed API keys
-   File: frontend/src/lib/api/client.ts
-   Moving: API_URL to environment variable
-
-Re-validating security...
-
-✅ Issues fixed
-```
-
-### Step 10: Generate TEST_SCENARIOS.md
-
-Create comprehensive test scenario documentation:
+코드 리뷰에서 발견된 우선순위 높은 문제 해결:
 
 ```
-📄 Generating TEST_SCENARIOS.md...
+🔧 우선순위 높은 문제 수정 중...
+
+문제 1: 인증 엔드포인트에 속도 제한 추가
+   파일: backend/app/api/middleware/rate_limit.py
+   추가: Slowapi 속도 제한기 (분당 5개 요청)
+
+문제 2: 노출된 API 키 제거
+   파일: frontend/src/lib/api/client.ts
+   이동: API_URL을 환경 변수로
+
+보안 재검증 중...
+
+✅ 문제 수정됨
 ```
 
-**Content**:
+### 단계 10: TEST_SCENARIOS.md 생성
+
+포괄적인 테스트 시나리오 문서 생성:
+
+```
+📄 TEST_SCENARIOS.md 생성 중...
+```
+
+**내용**:
 ```markdown
-# Test Scenarios & Results
+# 테스트 시나리오 및 결과
 
-## E2E Test Results
-- Total Tests: 32
-- Passing: 32
-- Failing: 0
-- Execution Time: 2m 34s
+## E2E 테스트 결과
+- 총 테스트: 32개
+- 통과: 32개
+- 실패: 0개
+- 실행 시간: 2분 34초
 
-## Browser Validation Results
-- User Flows: All working
-- Visual Fidelity: Match Figma design
-- Responsive Design: Working on all breakpoints
-- Error Handling: Working correctly
+## 브라우저 검증 결과
+- 사용자 흐름: 모두 작동
+- 시각적 충실도: Figma 디자인과 일치
+- 반응형 디자인: 모든 중단점에서 작동
+- 오류 처리: 올바르게 작동
 
-## PRD Validation Results
-- Functional Requirements: 43/45 validated (2 deferred)
-- Non-Functional Requirements: All met
-- Overall: 96% complete
+## PRD 검증 결과
+- 기능적 요구 사항: 45개 중 43개 검증됨 (2개 연기)
+- 비기능적 요구 사항: 모두 충족
+- 전체: 96% 완료
 
-## Code Review Results
-- Critical Issues: 0
-- High Issues: 2 (fixed)
-- Medium Issues: 5 (documented for Phase 2)
-- Low Issues: 8
+## 코드 리뷰 결과
+- Critical 문제: 0개
+- High 문제: 2개 (수정됨)
+- Medium 문제: 5개 (2단계를 위해 문서화됨)
+- Low 문제: 8개
 
-## Performance Test Results
-- Page Load Time: 1.2s (target: < 2s) ✅
-- API Response Time: 280ms p95 (target: < 500ms) ✅
-- Lighthouse Score: 92/100 ✅
+## 성능 테스트 결과
+- 페이지 로드 시간: 1.2초 (목표: < 2초) ✅
+- API 응답 시간: p95 280ms (목표: < 500ms) ✅
+- Lighthouse 점수: 92/100 ✅
 
-## Security Test Results
-- Authentication: Working ✅
-- Authorization: Working ✅
-- Input Validation: Working ✅
-- Rate Limiting: Implemented ✅
+## 보안 테스트 결과
+- 인증: 작동 ✅
+- 권한 부여: 작동 ✅
+- 입력 유효성 검사: 작동 ✅
+- 속도 제한: 구현됨 ✅
 
-## Accessibility Test Results
-- WCAG 2.1 Level AA: Compliant ✅
-- Keyboard Navigation: Working ✅
-- Screen Reader: Working ✅
-- Color Contrast: Passing ✅
+## 접근성 테스트 결과
+- WCAG 2.1 Level AA: 준수 ✅
+- 키보드 내비게이션: 작동 ✅
+- 스크린 리더: 작동 ✅
+- 색상 대비: 통과 ✅
 
-## Recommendation
-✅ Application is ready for deployment
+## 권고 사항
+✅ 애플리케이션은 배포 준비 완료
 ```
 
-Save to `docs/qa/TEST_SCENARIOS.md`
+`docs/qa/TEST_SCENARIOS.md`에 저장
 
-### Step 11: Final Validation (GATE 5)
+### 단계 11: 최종 검증 (게이트 5)
 
-Run final validation checklist:
+최종 검증 체크리스트 실행:
 
 ```markdown
-## GATE 5: QA Approval Checklist
+## 게이트 5: QA 승인 체크리스트
 
-### E2E Testing
-- [x] All E2E tests written
-- [x] All E2E tests passing
-- [x] All user scenarios covered
+### E2E 테스트
+- [x] 모든 E2E 테스트 작성됨
+- [x] 모든 E2E 테스트 통과
+- [x] 모든 사용자 시나리오 커버됨
 
-### Browser Validation
-- [x] Agent Browser MCP testing complete
-- [x] All user flows validated
-- [x] Visual design matches Figma
-- [x] Responsive design working
+### 브라우저 검증
+- [x] Agent Browser MCP 테스트 완료
+- [x] 모든 사용자 흐름 검증됨
+- [x] 시각적 디자인이 Figma와 일치
+- [x] 반응형 디자인 작동
 
-### PRD Validation
-- [x] All functional requirements validated
-- [x] All non-functional requirements met
-- [x] Deferred items documented
+### PRD 검증
+- [x] 모든 기능적 요구 사항 검증됨
+- [x] 모든 비기능적 요구 사항 충족
+- [x] 연기된 항목 문서화됨
 
-### Code Review
-- [x] No critical issues
-- [x] High-priority issues fixed
-- [x] Code quality acceptable
+### 코드 리뷰
+- [x] Critical 문제 없음
+- [x] High 우선순위 문제 수정됨
+- [x] 코드 품질 허용 가능
 
-### Testing Coverage
-- [x] Performance tests passing
-- [x] Security tests passing
-- [x] Accessibility tests passing
-- [x] Browser compatibility verified
+### 테스트 커버리지
+- [x] 성능 테스트 통과
+- [x] 보안 테스트 통과
+- [x] 접근성 테스트 통과
+- [x] 브라우저 호환성 검증됨
 
-### Documentation
-- [x] TEST_SCENARIOS.md generated
-- [x] CODE_REVIEW.md generated
-- [x] All issues documented
+### 문서화
+- [x] TEST_SCENARIOS.md 생성됨
+- [x] CODE_REVIEW.md 생성됨
+- [x] 모든 문제 문서화됨
 ```
 
-### Step 12: User Approval
+### 단계 12: 사용자 승인
 
-Present final QA summary:
+최종 QA 요약 제시:
 
 ```
-🎉 QA Verification Complete!
+🎉 QA 검증 완료!
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📊 QA Summary:
+📊 QA 요약:
 
-✅ E2E Tests: 32/32 passing
-✅ User Flows: All validated (Agent Browser MCP)
-✅ PRD Requirements: 96% validated (2 deferred to Phase 2)
-✅ Code Review: No critical issues
-✅ Performance: All targets met
-✅ Security: All requirements met
-✅ Accessibility: WCAG 2.1 AA compliant
+✅ E2E 테스트: 32/32 통과
+✅ 사용자 흐름: 모두 검증됨 (Agent Browser MCP)
+✅ PRD 요구 사항: 96% 검증됨 (2개 2단계로 연기)
+✅ 코드 리뷰: Critical 문제 없음
+✅ 성능: 모든 목표 달성
+✅ 보안: 모든 요구 사항 충족
+✅ 접근성: WCAG 2.1 AA 준수
 
-📄 Generated Reports:
+📄 생성된 보고서:
    ✓ docs/qa/TEST_SCENARIOS.md
    ✓ docs/qa/CODE_REVIEW.md
 
-🐛 Issues:
-   - Critical: 0
-   - High: 0 (all fixed)
-   - Medium: 5 (documented for Phase 2)
-   - Low: 8 (documented)
+🐛 문제:
+   - Critical: 0개
+   - High: 0개 (모두 수정됨)
+   - Medium: 5개 (2단계를 위해 문서화됨)
+   - Low: 8개 (문서화됨)
 
-🎯 Status: READY FOR DEPLOYMENT ✅
+🎯 상태: 배포 준비 완료 ✅
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-❓ Approve for deployment?
+❓ 배포를 승인하시겠습니까?
 
-Review the QA reports and type "yes" to proceed to deployment setup.
+QA 보고서를 검토하고 배포 설정으로 진행하려면 "yes"를 입력하세요.
 ```
 
-Wait for user approval.
+사용자 승인 대기.
 
-### Step 13: Exit
+### 단계 13: 종료
 
-Once approved:
+승인 후:
 
 ```
-🎉 GATE 5 PASSED: QA Approved
+🎉 게이트 5 통과: QA 승인됨
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Next step: Set up deployment environment
+다음 단계: 배포 환경 설정
 
-Run: /deploy-setup
+실행: /deploy-setup
 
-This will:
-- Create Docker configurations
-- Set up docker-compose for full stack
-- Configure environment variables
-- Generate deployment documentation
-- Validate deployment works
+이 스킬은:
+- Docker 구성 생성
+- 풀 스택을 위한 docker-compose 설정
+- 환경 변수 구성
+- 배포 문서 생성
+- 배포 작동 검증
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ---
 
-## Exit Criteria (GATE 5: QA Approval)
+## 종료 기준 (게이트 5: QA 승인)
 
-This skill is complete when:
-- [x] All E2E tests written and passing
-- [x] All user scenarios validated (Agent Browser MCP)
-- [x] PRD requirements checked (CHECKLIST.md)
-- [x] Visual design matches Figma
-- [x] Performance targets met
-- [x] Security requirements met
-- [x] Accessibility compliant (WCAG 2.1 AA)
-- [x] Code review completed
-- [x] Critical and high-priority issues fixed
-- [x] TEST_SCENARIOS.md generated
-- [x] CODE_REVIEW.md generated
-- [x] User approved for deployment
-
----
-
-## Agents Used
-
-- **qa-specialist** (custom): E2E testing, Agent Browser MCP, code review expert
+이 스킬은 다음 조건 충족 시 완료:
+- [x] 모든 E2E 테스트 작성 및 통과
+- [x] 모든 사용자 시나리오 검증됨 (Agent Browser MCP)
+- [x] PRD 요구 사항 확인됨 (CHECKLIST.md)
+- [x] 시각적 디자인이 Figma와 일치
+- [x] 성능 목표 달성
+- [x] 보안 요구 사항 충족
+- [x] 접근성 준수 (WCAG 2.1 AA)
+- [x] 코드 리뷰 완료
+- [x] Critical 및 High 우선순위 문제 수정됨
+- [x] TEST_SCENARIOS.md 생성됨
+- [x] CODE_REVIEW.md 생성됨
+- [x] 사용자가 배포를 승인함
 
 ---
 
-## Error Handling
+## 사용되는 에이전트
 
-### Application Not Running
+- **qa-specialist** (커스텀): E2E 테스트, Agent Browser MCP, 코드 리뷰 전문가
+
+---
+
+## 오류 처리
+
+### 애플리케이션이 실행되지 않음
 ```
-❌ Error: Application not responding
+❌ 오류: 애플리케이션이 응답하지 않음
 
-Please ensure both frontend and backend are running:
-- Backend: uvicorn app.main:app --reload
-- Frontend: npm run dev
+프론트엔드와 백엔드가 모두 실행 중인지 확인하세요:
+- 백엔드: uvicorn app.main:app --reload
+- 프론트엔드: npm run dev
 
-Retry when ready.
+준비되면 다시 시도하세요.
 ```
 
-### E2E Tests Won't Run
+### E2E 테스트가 실행되지 않음
 ```
-❌ Error: Playwright not installed
+❌ 오류: Playwright가 설치되지 않음
 
-Installing Playwright:
+Playwright 설치 중:
 npx playwright install
 
-Retrying...
+재시도 중...
 ```
 
-### Critical Bugs Found
+### Critical 버그 발견됨
 ```
-❌ Critical Bug: Authentication Bypass
+❌ Critical 버그: 인증 우회
 
-Issue: User can access protected routes without login
-PRD Reference: FR-002, NFR-002 (Security)
-Severity: CRITICAL
+문제: 사용자가 로그인 없이 보호된 경로에 접근 가능
+PRD 참조: FR-002, NFR-002 (보안)
+심각도: CRITICAL
 
-Action: Implementation team must fix before deployment.
-QA cannot approve until resolved.
+조치: 배포 전 구현 팀이 수정해야 함.
+해결될 때까지 QA는 승인할 수 없음.
 ```
 
 ---
 
-## Tips for Users
+## 사용자를 위한 팁
 
-1. **Keep App Running**: Ensure frontend and backend stay running during QA
-2. **Review Reports**: Read TEST_SCENARIOS.md and CODE_REVIEW.md carefully
-3. **Prioritize Fixes**: Critical and high issues must be fixed; medium/low can be deferred
-4. **Iterative QA**: QA can be re-run after fixes
-5. **Trust the Process**: Comprehensive QA prevents production bugs
-
----
-
-## Related Skills
-
-- **Previous**: `/implement` - Implementation (must complete first)
-- **Next**: `/deploy-setup` - Deployment setup
-- **Series**: Part 5 of 6 in Figma-to-App workflow
+1. **앱 실행 유지**: QA 중에 프론트엔드와 백엔드가 계속 실행되도록 유지
+2. **보고서 검토**: TEST_SCENARIOS.md와 CODE_REVIEW.md를 꼼꼼히 읽기
+3. **수정 우선순위**: Critical 및 High 문제는 반드시 수정; Medium/Low는 연기 가능
+4. **반복적 QA**: 수정 후 QA를 다시 실행 가능
+5. **프로세스 신뢰**: 포괄적인 QA는 프로덕션 버그를 방지
 
 ---
 
-## Notes
+## 관련 스킬
 
-- E2E tests become regression tests for future changes
-- Agent Browser MCP provides human-like validation
-- Code review catches issues automated tests miss
-- All issues are documented even if not fixed (for transparency)
-- QA report serves as deployment checklist
+- **이전**: `/implement` - 구현 (먼저 완료 필요)
+- **다음**: `/deploy-setup` - 배포 설정
+- **시리즈**: Figma-to-App 워크플로우의 5/6
+
+---
+
+## 참고 사항
+
+- E2E 테스트는 향후 변경에 대한 회귀 테스트가 됨
+- Agent Browser MCP는 사람과 유사한 검증 제공
+- 코드 리뷰는 자동화된 테스트가 놓치는 문제를 발견
+- 모든 문제는 수정되지 않더라도 투명성을 위해 문서화됨
+- QA 보고서는 배포 체크리스트 역할을 함
